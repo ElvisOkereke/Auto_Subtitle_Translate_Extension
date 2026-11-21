@@ -52,7 +52,7 @@ accounts and secrets:
 
 - a domain, and a Google Cloud project (the deploy script targets a Compute
   Engine VM with Caddy for HTTPS);
-- Stripe in live mode with the Standard ($9.99) and Pro ($24.99) prices
+- Stripe in live mode with the Standard ($9.99) and Premium ($19.99) prices
   ([pricing.md](pricing.md));
 - an email sender for sign-in codes (Resend, Postmark or similar);
 - production Anthropic and DeepL keys with spending limits.

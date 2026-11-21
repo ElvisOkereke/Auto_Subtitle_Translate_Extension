@@ -230,7 +230,7 @@ describe('popup translation engine settings', () => {
     const chromeMock = await loadPopup();
     chromeMock.runtime.sendMessage.mockImplementation(async (msg: any) =>
       msg.type === 'ACCOUNT_STATUS'
-        ? { success: true, available: true, signedIn: true, account: { email: 'a@b.co', plan: 'standard', active: true, usageUsd: 1, budgetUsd: 6, warn: false, exhausted: false } }
+        ? { success: true, available: true, signedIn: true, account: { email: 'a@b.co', plan: 'standard', active: true, usageUsd: 1, budgetUsd: 8, warn: false, exhausted: false, hoursIncluded: 5.2, hoursLeft: 4.5 } }
         : { success: true }
     );
     jest.isolateModules(() => require('../popup'));
@@ -238,7 +238,12 @@ describe('popup translation engine settings', () => {
     await new Promise(r => setTimeout(r, 20));
     expect(el('accountManage').classList.contains('hidden')).toBe(false);
     expect(el('accountSubscribeStandard').classList.contains('hidden')).toBe(true);
-    expect(el('accountSubscribePro').classList.contains('hidden')).toBe(true);
+    expect(el('accountSubscribePremium').classList.contains('hidden')).toBe(true);
+    // Hours, not dollars.
+    expect(el('accountUsage').textContent).toBe('About 4.5 of 5.2 hours left this month');
+    expect(el('accountSummaryValue').textContent).toBe('Standard, about 4.5 hours left');
+    // The bar shows what's left (full at the start of the month, empty when used up).
+    expect(el<HTMLProgressElement>('accountUsageBar').value).toBeCloseTo(4.5 / 5.2, 3);
   });
 
   it('the settings view opens and closes; the main view is the default', async () => {
@@ -266,7 +271,8 @@ describe('popup translation engine settings', () => {
     expect(el<HTMLSelectElement>('translationProvider').value).toBe('subscription');
     expect(el<HTMLSelectElement>('claudeAccess').value).toBe('subscription');
     expect(el('ownKeysGroup').classList.contains('hidden')).toBe(true);
-    expect(savedSettings(chromeMock).at(-1)).toMatchObject({ translationProvider: 'subscription', claudeAccess: 'subscription' });
+    // The paid plans are Best only: Claude Opus for every line.
+    expect(savedSettings(chromeMock).at(-1)).toMatchObject({ translationProvider: 'subscription', claudeAccess: 'subscription', translationEngineMode: 'best' });
     el('translateWithKeys').click();
     await new Promise(r => setTimeout(r, 10));
     expect(el('ownKeysGroup').classList.contains('hidden')).toBe(false);

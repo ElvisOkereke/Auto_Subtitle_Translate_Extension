@@ -282,3 +282,19 @@ describe('ApiService with no translation key (the free built-in translator)', ()
     expect(error.status).toBe(401);
   });
 });
+
+describe('ApiService with a subscription whose allowance is used up', () => {
+  afterEach(() => setBuiltinHost(null));
+
+  it('falls back to the free built-in translator', async () => {
+    (globalThis as any).chrome = {
+      storage: {
+        local: { get: jest.fn().mockResolvedValue({ accountToken: 'acct', devEndpointOverrides: { server: 'http://127.0.0.1:9' } }) },
+        sync: { get: jest.fn().mockResolvedValue({ translationProvider: 'subscription' }) },
+      },
+    };
+    (globalThis as any).fetch = jest.fn().mockResolvedValue({ ok: false, status: 402, json: async () => ({ error: 'budget_exhausted', message: "This month's allowance is used up." }) });
+    setBuiltinHost(async req => ({ text: `EN ${req.text}` }));
+    expect(await new ApiService().translateText('안녕', 'ko', 'en')).toEqual({ translatedText: 'EN 안녕' });
+  });
+});

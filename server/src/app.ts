@@ -6,7 +6,7 @@ import { Auth, AuthEnv, clientIp, validEmail } from './auth';
 import type { ServerConfig } from './config';
 import type { Account, Repo } from './db';
 import { Mailer, OutboxMailer, ResendMailer } from './mailer';
-import { BUDGET_WARN_SHARE, PLANS, isActive, isPaidPlan } from './plans';
+import { BUDGET_WARN_SHARE, PLANS, isActive, isPaidPlan, hoursFor } from './plans';
 import { mountTranslate } from './translate';
 import { StripeLike, mountBilling } from './billing';
 import Stripe from 'stripe';
@@ -48,6 +48,8 @@ export function accountStatus(repo: Repo, account: Account, now: number) {
     budgetUsd,
     warn: active && usageUsd >= budgetUsd * BUDGET_WARN_SHARE,
     exhausted: active && usageUsd >= budgetUsd,
+    hoursIncluded: hoursFor(budgetUsd),
+    hoursLeft: hoursFor(budgetUsd - usageUsd),
   };
 }
 

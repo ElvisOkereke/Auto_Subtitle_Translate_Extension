@@ -39,14 +39,14 @@ const subscription = (customer: string, price: string, status: string, id = 'sub
 describe('billing', () => {
   it('checkout returns the Stripe URL for the chosen plan’s price', async () => {
     const { app, auth, created, account } = setup();
-    const res = await app.request('/v1/billing/checkout', { method: 'POST', headers: auth, body: JSON.stringify({ plan: 'pro' }) });
+    const res = await app.request('/v1/billing/checkout', { method: 'POST', headers: auth, body: JSON.stringify({ plan: 'premium' }) });
     expect(await res.json()).toEqual({ url: 'https://checkout.stripe.test/c/session_1' });
     expect(created.checkout[0]).toMatchObject({
       mode: 'subscription',
-      line_items: [{ price: 'price_pro', quantity: 1 }],
+      line_items: [{ price: 'price_premium', quantity: 1 }],
       client_reference_id: String(account.id),
       customer_email: 'buyer@example.com',
-      metadata: { plan: 'pro' },
+      metadata: { plan: 'premium' },
     });
     expect((await app.request('/v1/billing/checkout', { method: 'POST', headers: auth, body: JSON.stringify({ plan: 'free' }) })).status).toBe(400);
   });
@@ -63,41 +63,41 @@ describe('billing', () => {
     const { webhook, deps, account } = setup();
     deps.repo.setPlan(account.id, 'standard', 'active', 'cus_9');
     deps.repo.setSubscription(account.id, 'sub_1', null);
-    liveSub('sub_1', 'cus_9', 'price_pro', 'active');
-    await webhook({ id: 'evt_2', type: 'customer.subscription.updated', data: { object: subscription('cus_9', 'price_pro', 'active') } });
-    expect(deps.repo.accountById(account.id)).toMatchObject({ plan: 'pro', subscriptionStatus: 'active' });
-    liveSub('sub_1', 'cus_9', 'price_pro', 'past_due');
+    liveSub('sub_1', 'cus_9', 'price_premium', 'active');
+    await webhook({ id: 'evt_2', type: 'customer.subscription.updated', data: { object: subscription('cus_9', 'price_premium', 'active') } });
+    expect(deps.repo.accountById(account.id)).toMatchObject({ plan: 'premium', subscriptionStatus: 'active' });
+    liveSub('sub_1', 'cus_9', 'price_premium', 'past_due');
     await webhook({ id: 'evt_3', type: 'invoice.payment_failed', data: { object: { object: 'invoice', customer: 'cus_9', subscription: 'sub_1' } } });
-    expect(deps.repo.accountById(account.id)).toMatchObject({ plan: 'pro', subscriptionStatus: 'past_due' });
-    liveSub('sub_1', 'cus_9', 'price_pro', 'canceled');
-    await webhook({ id: 'evt_4', type: 'customer.subscription.deleted', data: { object: subscription('cus_9', 'price_pro', 'canceled') } });
+    expect(deps.repo.accountById(account.id)).toMatchObject({ plan: 'premium', subscriptionStatus: 'past_due' });
+    liveSub('sub_1', 'cus_9', 'price_premium', 'canceled');
+    await webhook({ id: 'evt_4', type: 'customer.subscription.deleted', data: { object: subscription('cus_9', 'price_premium', 'canceled') } });
     expect(deps.repo.accountById(account.id)).toMatchObject({ plan: 'free', subscriptionStatus: 'canceled' });
   });
 
   it('a failed invoice that leaves the subscription active does not lock the user out', async () => {
     const { webhook, deps, account } = setup();
-    deps.repo.setPlan(account.id, 'pro', 'active', 'cus_9');
+    deps.repo.setPlan(account.id, 'premium', 'active', 'cus_9');
     deps.repo.setSubscription(account.id, 'sub_1', null);
-    liveSub('sub_1', 'cus_9', 'price_pro', 'active'); // e.g. a failed proration invoice
+    liveSub('sub_1', 'cus_9', 'price_premium', 'active'); // e.g. a failed proration invoice
     await webhook({ id: 'evt_inv', type: 'invoice.payment_failed', data: { object: { object: 'invoice', customer: 'cus_9', subscription: 'sub_1' } } });
-    expect(deps.repo.accountById(account.id)).toMatchObject({ plan: 'pro', subscriptionStatus: 'active' });
+    expect(deps.repo.accountById(account.id)).toMatchObject({ plan: 'premium', subscriptionStatus: 'active' });
   });
 
   it('events about another subscription than the account’s are ignored (one subscription per account)', async () => {
     const { webhook, deps, account } = setup();
-    deps.repo.setPlan(account.id, 'pro', 'active', 'cus_9');
+    deps.repo.setPlan(account.id, 'premium', 'active', 'cus_9');
     deps.repo.setSubscription(account.id, 'sub_main', null);
     liveSub('sub_other', 'cus_9', 'price_std', 'canceled');
     await webhook({ id: 'evt_o', type: 'customer.subscription.deleted', data: { object: subscription('cus_9', 'price_std', 'canceled', 'sub_other') } });
-    expect(deps.repo.accountById(account.id)).toMatchObject({ plan: 'pro', subscriptionStatus: 'active' });
+    expect(deps.repo.accountById(account.id)).toMatchObject({ plan: 'premium', subscriptionStatus: 'active' });
   });
 
   it('checkout is refused while the account has a live or past-due subscription (manage it in the portal)', async () => {
     const { app, auth, deps, account } = setup();
     deps.repo.setPlan(account.id, 'standard', 'active', 'cus_9');
-    expect((await app.request('/v1/billing/checkout', { method: 'POST', headers: auth, body: JSON.stringify({ plan: 'pro' }) })).status).toBe(409);
+    expect((await app.request('/v1/billing/checkout', { method: 'POST', headers: auth, body: JSON.stringify({ plan: 'premium' }) })).status).toBe(409);
     deps.repo.setPlan(account.id, 'standard', 'past_due', 'cus_9');
-    expect((await app.request('/v1/billing/checkout', { method: 'POST', headers: auth, body: JSON.stringify({ plan: 'pro' }) })).status).toBe(409);
+    expect((await app.request('/v1/billing/checkout', { method: 'POST', headers: auth, body: JSON.stringify({ plan: 'premium' }) })).status).toBe(409);
   });
 
   it('the budget runs per billing period, not per calendar month', async () => {
@@ -114,7 +114,7 @@ describe('billing', () => {
 
   it('a webhook without a valid signature is 400 and changes nothing', async () => {
     const { app, webhook, deps, account } = setup();
-    const event = { id: 'evt_5', type: 'checkout.session.completed', data: { object: { client_reference_id: String(account.id), customer: 'cus_x', metadata: { plan: 'pro' } } } };
+    const event = { id: 'evt_5', type: 'checkout.session.completed', data: { object: { client_reference_id: String(account.id), customer: 'cus_x', metadata: { plan: 'premium' } } } };
     expect((await webhook(event, 'whsec_wrong')).status).toBe(400);
     expect((await app.request('/v1/stripe/webhook', { method: 'POST', body: JSON.stringify(event) })).status).toBe(400);
     expect(deps.repo.accountById(account.id)?.plan).toBe('free');
@@ -122,16 +122,16 @@ describe('billing', () => {
 
   it('the same event delivered twice is applied once', async () => {
     const { webhook, deps, account } = setup();
-    deps.repo.setPlan(account.id, 'pro', 'active', 'cus_9');
+    deps.repo.setPlan(account.id, 'premium', 'active', 'cus_9');
     deps.repo.setSubscription(account.id, 'sub_1', null);
-    liveSub('sub_1', 'cus_9', 'price_pro', 'canceled');
-    const deleted = { id: 'evt_6', type: 'customer.subscription.deleted', data: { object: subscription('cus_9', 'price_pro', 'canceled') } };
+    liveSub('sub_1', 'cus_9', 'price_premium', 'canceled');
+    const deleted = { id: 'evt_6', type: 'customer.subscription.deleted', data: { object: subscription('cus_9', 'price_premium', 'canceled') } };
     await webhook(deleted);
-    deps.repo.setPlan(account.id, 'pro', 'active', 'cus_9'); // re-subscribed meanwhile
-    liveSub('sub_1', 'cus_9', 'price_pro', 'active');
+    deps.repo.setPlan(account.id, 'premium', 'active', 'cus_9'); // re-subscribed meanwhile
+    liveSub('sub_1', 'cus_9', 'price_premium', 'active');
     const again = await webhook(deleted);
     expect(again.status).toBe(200);
-    expect(deps.repo.accountById(account.id)?.plan).toBe('pro');
+    expect(deps.repo.accountById(account.id)?.plan).toBe('premium');
   });
 
   it('portal returns the Customer Portal URL for a customer, 400 without one', async () => {
@@ -145,17 +145,17 @@ describe('billing', () => {
 
   it('admin endpoint requires the admin token and sets the plan', async () => {
     const { app, deps } = setup();
-    const body = JSON.stringify({ email: 'friend@example.com', plan: 'pro' });
+    const body = JSON.stringify({ email: 'friend@example.com', plan: 'premium' });
     expect((await app.request('/v1/admin/plan', { method: 'POST', headers: { 'content-type': 'application/json' }, body })).status).toBe(401);
     expect((await app.request('/v1/admin/plan', { method: 'POST', headers: { 'x-admin-token': 'nope', 'content-type': 'application/json' }, body })).status).toBe(401);
     const ok = await app.request('/v1/admin/plan', { method: 'POST', headers: { 'x-admin-token': 'admin-secret', 'content-type': 'application/json' }, body });
     expect(ok.status).toBe(200);
-    expect(deps.repo.accountByEmail('friend@example.com')).toMatchObject({ plan: 'pro', subscriptionStatus: 'active' });
+    expect(deps.repo.accountByEmail('friend@example.com')).toMatchObject({ plan: 'premium', subscriptionStatus: 'active' });
   });
 
   it('admin endpoint is disabled when no admin token is configured', async () => {
     const deps = testDeps({ config: { ...testDeps().config, adminToken: '' } });
-    const res = await createApp(deps).request('/v1/admin/plan', { method: 'POST', headers: { 'x-admin-token': '', 'content-type': 'application/json' }, body: JSON.stringify({ email: 'a@example.com', plan: 'pro' }) });
+    const res = await createApp(deps).request('/v1/admin/plan', { method: 'POST', headers: { 'x-admin-token': '', 'content-type': 'application/json' }, body: JSON.stringify({ email: 'a@example.com', plan: 'premium' }) });
     expect(res.status).toBe(401);
   });
 
@@ -170,21 +170,21 @@ describe('billing', () => {
 
   it('an unpaid checkout (payment still pending) does not activate; async_payment_succeeded does', async () => {
     const { webhook, deps, account } = setup();
-    liveSub('sub_7', 'cus_7', 'price_pro', 'active');
-    const session = { object: 'checkout.session', client_reference_id: String(account.id), customer: 'cus_7', subscription: 'sub_7', metadata: { plan: 'pro' } };
+    liveSub('sub_7', 'cus_7', 'price_premium', 'active');
+    const session = { object: 'checkout.session', client_reference_id: String(account.id), customer: 'cus_7', subscription: 'sub_7', metadata: { plan: 'premium' } };
     await webhook({ id: 'evt_p1', type: 'checkout.session.completed', data: { object: { ...session, payment_status: 'unpaid' } } });
     expect(deps.repo.accountById(account.id)).toMatchObject({ plan: 'free', subscriptionStatus: 'incomplete', stripeCustomerId: 'cus_7' });
     await webhook({ id: 'evt_p2', type: 'checkout.session.async_payment_succeeded', data: { object: { ...session, payment_status: 'paid' } } });
-    expect(deps.repo.accountById(account.id)).toMatchObject({ plan: 'pro', subscriptionStatus: 'active' });
+    expect(deps.repo.accountById(account.id)).toMatchObject({ plan: 'premium', subscriptionStatus: 'active' });
   });
 
   it('an older subscription event arriving after a newer one cannot revive a cancelled subscription', async () => {
     const { webhook, deps, account } = setup();
-    deps.repo.setPlan(account.id, 'pro', 'active', 'cus_9');
+    deps.repo.setPlan(account.id, 'premium', 'active', 'cus_9');
     deps.repo.setSubscription(account.id, 'sub_1', null);
-    liveSub('sub_1', 'cus_9', 'price_pro', 'canceled'); // Stripe's current state
-    await webhook({ id: 'evt_new', created: 2000, type: 'customer.subscription.deleted', data: { object: subscription('cus_9', 'price_pro', 'canceled') } });
-    await webhook({ id: 'evt_old', created: 1000, type: 'customer.subscription.updated', data: { object: subscription('cus_9', 'price_pro', 'active') } });
+    liveSub('sub_1', 'cus_9', 'price_premium', 'canceled'); // Stripe's current state
+    await webhook({ id: 'evt_new', created: 2000, type: 'customer.subscription.deleted', data: { object: subscription('cus_9', 'price_premium', 'canceled') } });
+    await webhook({ id: 'evt_old', created: 1000, type: 'customer.subscription.updated', data: { object: subscription('cus_9', 'price_premium', 'active') } });
     expect(deps.repo.accountById(account.id)).toMatchObject({ plan: 'free', subscriptionStatus: 'canceled' });
   });
 
@@ -212,7 +212,7 @@ describe('billing', () => {
   it('a paid checkout takes the plan from the live subscription, not the session metadata', async () => {
     const { webhook, deps, account } = setup();
     liveSub('sub_m', 'cus_m', 'price_std', 'active');
-    await webhook({ id: 'evt_m', type: 'checkout.session.completed', data: { object: { object: 'checkout.session', client_reference_id: String(account.id), customer: 'cus_m', payment_status: 'paid', subscription: 'sub_m', metadata: { plan: 'pro' } } } });
+    await webhook({ id: 'evt_m', type: 'checkout.session.completed', data: { object: { object: 'checkout.session', client_reference_id: String(account.id), customer: 'cus_m', payment_status: 'paid', subscription: 'sub_m', metadata: { plan: 'premium' } } } });
     expect(deps.repo.accountById(account.id)).toMatchObject({ plan: 'standard', subscriptionStatus: 'active' });
   });
 
@@ -221,8 +221,8 @@ describe('billing', () => {
     deps.repo.setPlan(account.id, 'standard', 'active', 'cus_9');
     deps.repo.setSubscription(account.id, 'sub_main', null);
     liveSub('sub_main', 'cus_9', 'price_std', 'active');
-    liveSub('sub_second', 'cus_9', 'price_pro', 'active');
-    await webhook({ id: 'evt_s2', type: 'checkout.session.completed', data: { object: { object: 'checkout.session', client_reference_id: String(account.id), customer: 'cus_9', payment_status: 'paid', subscription: 'sub_second', metadata: { plan: 'pro' } } } });
+    liveSub('sub_second', 'cus_9', 'price_premium', 'active');
+    await webhook({ id: 'evt_s2', type: 'checkout.session.completed', data: { object: { object: 'checkout.session', client_reference_id: String(account.id), customer: 'cus_9', payment_status: 'paid', subscription: 'sub_second', metadata: { plan: 'premium' } } } });
     expect(deps.repo.accountById(account.id)).toMatchObject({ plan: 'standard', stripeSubscriptionId: 'sub_main' });
   });
 });

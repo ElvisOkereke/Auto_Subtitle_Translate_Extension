@@ -1,11 +1,11 @@
 // Operator CLI for the subscription flag (no Stripe needed):
-//   DB_PATH=/data/app.db node server/dist/admin.js set-plan <email> <free|standard|pro> [status]
+//   DB_PATH=/data/app.db node server/dist/admin.js set-plan <email> <free|standard|premium> [status]
 import { applyPlan } from './billing';
 import { Repo } from './db';
 
 export function setPlanCommand(repo: Repo, args: string[]): string {
   const [command, email, plan, status] = args;
-  if (command !== 'set-plan') throw new Error('usage: set-plan <email> <free|standard|pro> [status]');
+  if (command !== 'set-plan') throw new Error('usage: set-plan <email> <free|standard|premium> [status]');
   return applyPlan(repo, email, plan, status);
 }
 

@@ -36,7 +36,7 @@ function periodStartOf(sub: Stripe.Subscription | null): number | null {
   return typeof seconds === 'number' ? seconds * 1000 : null;
 }
 
-const ADMIN_PLANS: Plan[] = ['free', 'standard', 'pro'];
+const ADMIN_PLANS: Plan[] = ['free', 'standard', 'premium'];
 const HANDLED = new Set([
   'checkout.session.completed',
   'checkout.session.async_payment_succeeded',
@@ -57,14 +57,14 @@ function sameSecret(given: string, expected: string): boolean {
 export function mountBilling(app: Hono<AuthEnv>, requireAccount: MiddlewareHandler<AuthEnv>, deps: { config: ServerConfig; repo: Repo; stripe: StripeLike | null }): void {
   const { config, repo } = deps;
   const planOfPrice = (priceId: string | undefined): Plan | null =>
-    priceId === config.stripe.prices.standard ? 'standard' : priceId === config.stripe.prices.pro ? 'pro' : null;
+    priceId === config.stripe.prices.standard ? 'standard' : priceId === config.stripe.prices.premium ? 'premium' : null;
   const notConfigured = { error: 'billing_unavailable', message: 'Billing is not configured on this server.' };
 
   app.post('/v1/billing/checkout', requireAccount, async c => {
     if (!deps.stripe) return c.json(notConfigured, 503);
     const body = await c.req.json().catch(() => null);
     const plan = body?.plan;
-    if (!isPaidPlan(plan) || !config.stripe.prices[plan]) return c.json({ error: 'bad_request', message: 'Choose standard or pro.' }, 400);
+    if (!isPaidPlan(plan) || !config.stripe.prices[plan]) return c.json({ error: 'bad_request', message: 'Choose standard or premium.' }, 400);
     const account: Account = c.get('account');
     // One subscription per account: changes and upgrades go through the Customer Portal.
     if (account.stripeCustomerId && LIVE_STATUSES.has(account.subscriptionStatus ?? '')) {

@@ -8,7 +8,7 @@ export interface ServerConfig {
   adminToken: string;
   anthropic: { baseURL: string; apiKey?: string; authToken?: string };
   deepl: { apiKey: string; endpoint?: string };
-  stripe: { secretKey: string; webhookSecret: string; prices: { standard: string; pro: string } };
+  stripe: { secretKey: string; webhookSecret: string; prices: { standard: string; premium: string } };
   mail: { resendApiKey?: string; from: string };
   /** Dev/test: keep sent emails in memory (GET /dev/outbox) instead of sending them. */
   devOutbox: boolean;
@@ -37,7 +37,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): ServerConfig {
     stripe: {
       secretKey: env.STRIPE_SECRET_KEY ?? '',
       webhookSecret: env.STRIPE_WEBHOOK_SECRET ?? '',
-      prices: { standard: env.STRIPE_PRICE_STANDARD ?? '', pro: env.STRIPE_PRICE_PRO ?? '' },
+      prices: { standard: env.STRIPE_PRICE_STANDARD ?? '', premium: env.STRIPE_PRICE_PREMIUM ?? '' },
     },
     mail: { resendApiKey: env.RESEND_API_KEY || undefined, from: env.MAIL_FROM ?? 'Auto Subtitle Translator <login@example.com>' },
     devOutbox: env.DEV_OUTBOX === '1',

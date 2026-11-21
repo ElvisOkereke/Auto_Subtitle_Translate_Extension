@@ -27,7 +27,7 @@ gcloud builds submit . --config server/deploy/cloudbuild.yaml --substitutions "_
 SA="ast-proxy@${PROJECT}.iam.gserviceaccount.com"
 gcloud iam service-accounts describe "$SA" >/dev/null 2>&1 ||
   gcloud iam service-accounts create ast-proxy --display-name "ast-proxy VM"
-for secret in ast-anthropic-key ast-deepl-key ast-stripe-secret ast-stripe-webhook ast-stripe-price-standard ast-stripe-price-pro ast-resend-key ast-mail-from ast-admin-token; do
+for secret in ast-anthropic-key ast-deepl-key ast-stripe-secret ast-stripe-webhook ast-stripe-price-standard ast-stripe-price-premium ast-resend-key ast-mail-from ast-admin-token; do
   gcloud secrets add-iam-policy-binding "$secret" --member "serviceAccount:${SA}" --role roles/secretmanager.secretAccessor >/dev/null
 done
 gcloud artifacts repositories add-iam-policy-binding ast --location "$REGION" --member "serviceAccount:${SA}" --role roles/artifactregistry.reader >/dev/null

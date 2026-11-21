@@ -75,8 +75,16 @@ export async function fastEngine(): Promise<FastEngine> {
 export class ApiService {
   async translateText(text: string, sourceLanguage: string, targetLanguage: string, options: TranslateOptions = {}): Promise<TranslationResult> {
     const engine = await fastEngine();
-    const result = await engine.translateOne(text, sourceLanguage, targetLanguage, options);
-    return { translatedText: result.text, detectedSourceLanguage: result.detectedSourceLanguage };
+    try {
+      const result = await engine.translateOne(text, sourceLanguage, targetLanguage, options);
+      return { translatedText: result.text, detectedSourceLanguage: result.detectedSourceLanguage };
+    } catch (error) {
+      // Subscription not active or this month's hours used up (402): the free translator, if it can run.
+      if ((error as { status?: number })?.status !== 402) throw error;
+      const free = await builtinEngine().translateOne(text, sourceLanguage, targetLanguage).catch(() => null);
+      if (!free) throw error;
+      return { translatedText: free.text };
+    }
   }
 }
 

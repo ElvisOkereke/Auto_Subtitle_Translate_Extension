@@ -3,9 +3,9 @@
 > **Update 2026-11-21:** re-measured in [cost-analysis.md](cost-analysis.md)
 > (token counts, your own prices in `docs/cost-calculator.html`). Fixing prompt
 > caching and batching read-ahead lines cut Claude Opus from ~$3.79 to
-> **~$2.21 per busy hour** (list-style prices): the Pro budget below now covers
-> ~7.7 busy / ~11 typical hours of Opus instead of 4.5 / 6.5. The paid plan
-> will be Best only (Claude for every line, no DeepL tier).
+> **~$2.21 per busy hour** (list-style prices). The plans below are the current
+> ones: two tiers, both Best only (Claude Opus 5.5 for every line). The cost
+> tables further down are the earlier measurements, kept for comparison.
 
 What it costs us to translate an hour of video through the hosted proxy, and
 what the subscription must cost to cover that. The prices and budgets below are
@@ -56,24 +56,35 @@ Payment processing (Stripe, US cards): **2.9% + $0.30** per charge.
 
 ## Plans
 
-Price = budget for translation + Stripe + share of fixed costs + margin.
-Target margin 25% at launch scale (50 subscribers).
+Both plans are the same product, Claude Opus 5.5 for every line ("Best
+only"); Premium includes twice the hours. Hours use the measured cost after
+the caching and batching fixes: **$1.54 per typical hour** (400 lines) and
+**$2.21 per busy hour** (580 lines), list-style prices
+([cost-analysis.md](cost-analysis.md)).
 
-| Plan | Price/month | Stripe | Fixed share | Margin | **Monthly translation budget** | Default best model | ≈ Hours included (busy / typical) |
-|---|---|---|---|---|---|---|---|
-| Standard | **$9.99** | $0.59 | $0.40 | $2.50 | **$6.00** | Sonnet 5.5 | 3.2 h / 4.7 h |
-| Pro | **$24.99** | $1.02 | $0.40 | $6.25 | **$17.00** | Opus 5.5 | 4.5 h / 6.5 h (Opus) · 9 h / 13 h (Sonnet) |
+| Plan | Price/month | Stripe fee | Fixed share (50 subscribers) | **Monthly translation budget** (list prices) | ≈ Hours included (typical / busy) |
+|---|---|---|---|---|---|
+| Standard | **$9.99** | $0.59 | $0.40 | **$8.00** | **5.2 h** / 3.6 h |
+| Premium | **$19.99** | $0.88 | $0.40 | **$16.50** | **10.7 h** / 7.5 h |
 
-The budget is enforced in money, not hours, so it holds whatever the video,
-model or language: every proxied request records its real cost; at 80 % the
-popup warns; at 100 % the proxy refuses further translation for the month
-(the popup offers upgrade, or BYOK). Pro users can pick Sonnet to stretch
-their budget.
+What's left after the budget is the margin when a subscriber uses **every**
+hour: about $1.00 (Standard) and $2.21 (Premium) at list prices, more at a
+lower negotiated rate. Plug your own rates into
+[cost-calculator.html](cost-calculator.html). Most subscribers won't use all
+their hours, so the average margin is higher.
+
+The budget is enforced in money, not hours, so it holds whatever the video
+or language: every proxied request records its real cost (at list prices,
+`server/src/costs.ts`). The popup shows it as hours left
+(`hoursFor(usd) = usd / 1.54`, from `server/src/plans.ts`). At 80 % the popup
+warns; at 100 % the proxy answers 402 and the extension switches to Chrome's
+built-in translator (the free tier) until the month resets, so captions never
+stop; the popup offers the upgrade.
 
 ## What this means
 
-- **Claude-quality translation is the cost.** Even Sonnet costs ~$1.9 per busy
-  hour; a flat "unlimited" plan isn't viable at these prices.
+- **Claude-quality translation is the cost.** Opus costs ~$1.5–2.2 per hour
+  of video; a flat "unlimited" plan isn't viable at these prices.
 - **Heavy watchers are better off with BYOK** (their own Anthropic/DeepL keys
   at cost) — keep BYOK prominent.
 - **The lever is model cost.** Haiku is ~65× cheaper than Opus but no better

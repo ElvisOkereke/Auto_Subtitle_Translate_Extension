@@ -4,6 +4,15 @@ Wins worth sharing, newest first. Each has the headline, the proof (a number
 or what was shown working), and where the evidence lives. Numbers come from
 automated runs in a real browser (details: [performance.md](performance.md)).
 
+## 2026-11-21 — Two plans, priced from measured costs
+
+- Standard **$9.99 (~5 hours a month)** and Premium **$19.99 (~10 hours)**,
+  both Claude Opus for every line. Each hour is priced from the measured token
+  cost ($1.54 per typical hour of video), and budgets are enforced on the server.
+- The popup shows hours left, not dollars. When a month's hours run out,
+  captions keep coming from Chrome's free built-in translator instead of
+  stopping (verified end to end against the real server code).
+
 ## 2026-11-21 — Claude translation 42% cheaper per line, measured
 
 - Measured the paid plan (Claude Opus 5.5, every line) on 411 real subtitle

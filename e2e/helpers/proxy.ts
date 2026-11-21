@@ -38,7 +38,7 @@ export async function startLocalProxy(fixtureServerUrl: string): Promise<LocalPr
     STRIPE_SECRET_KEY: 'sk_test_e2e',
     STRIPE_WEBHOOK_SECRET: 'whsec_e2e',
     STRIPE_PRICE_STANDARD: 'price_std',
-    STRIPE_PRICE_PRO: 'price_pro',
+    STRIPE_PRICE_PREMIUM: 'price_premium',
   });
   const stripe = {
     checkout: { sessions: { create: async () => ({ url: `${fixtureServerUrl}/fake-stripe-checkout.html` }) } },

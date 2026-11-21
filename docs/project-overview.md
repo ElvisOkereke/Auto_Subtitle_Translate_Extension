@@ -79,9 +79,12 @@ Testing now also covers football, TV drama and other languages.
 - Across domains, in a blind comparison on real subtitles, Claude beat DeepL on
   a LaLiga Clásico (Spanish, 83% of lines), an anime episode (Japanese, 67%) and
   a K-drama (Korean, 77%).
-- Cost was measured at **~$0.006 per line (~$3.40 per hour of video)** with
-  Claude Opus. This drives subscription pricing (Standard $9.99, Pro $24.99 per
-  month), with per-period budgets enforced server-side.
+- Cost was measured token by token through the real translation code: fixing
+  prompt caching and batching read-ahead lines cut Claude Opus from $3.79 to
+  **$2.21 per hour of busy video (−42%)**. This drives subscription pricing
+  (Standard $9.99 for ~5 hours, Premium $19.99 for ~10 hours a month), with
+  per-period budgets enforced server-side and a fallback to the free on-device
+  translator when a month's hours run out.
 
 **On-device speech recognition**
 - Whisper runs in a browser worker on WebGPU, with a WebAssembly fallback.

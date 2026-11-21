@@ -23,7 +23,7 @@ DEV_OUTBOX=1 ADMIN_TOKEN=dev npm run server:dev   # local server on :8080, login
 | `POST /v1/translate/fast` | bearer + subscription | DeepL, one line with neighbouring lines |
 | `POST /v1/translate/batch` | bearer + subscription | Claude, ≤ 16 lines with video context, topic, glossary |
 | `POST /v1/translate/topic` | bearer + subscription | Claude topic summary + starting glossary |
-| `POST /v1/billing/checkout {plan}` | bearer | Stripe Checkout URL (`standard` / `pro`) |
+| `POST /v1/billing/checkout {plan}` | bearer | Stripe Checkout URL (`standard` / `premium`) |
 | `POST /v1/billing/portal` | bearer | Stripe Customer Portal URL |
 | `POST /v1/stripe/webhook` | Stripe signature | sets the subscription flag |
 | `POST /v1/admin/plan {email, plan, status?}` | `x-admin-token` | set the flag by hand |
@@ -37,7 +37,7 @@ Errors: `401 unauthorized`, `402 not_subscribed | budget_exhausted`,
 |---|---|---|
 | `ANTHROPIC_API_KEY` (or `ANTHROPIC_AUTH_TOKEN` + `ANTHROPIC_BASE_URL` for a gateway) | yes | Claude |
 | `DEEPL_API_KEY` (`DEEPL_ENDPOINT` optional) | yes | fast tier |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_STANDARD`, `STRIPE_PRICE_PRO` | for billing | |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_STANDARD`, `STRIPE_PRICE_PREMIUM` | for billing | |
 | `RESEND_API_KEY`, `MAIL_FROM` | for login email | without them codes stay in memory (dev only) |
 | `ADMIN_TOKEN` | to use `/v1/admin/plan` | empty = endpoint disabled |
 | `PUBLIC_URL` | yes | https URL of this server (Stripe return pages) |
@@ -48,9 +48,9 @@ Errors: `401 unauthorized`, `402 not_subscribed | budget_exhausted`,
 ## Manual subscription flag
 
 ```bash
-DB_PATH=/data/app.db node server/dist/admin.js set-plan friend@example.com pro      # or: free | standard
+DB_PATH=/data/app.db node server/dist/admin.js set-plan friend@example.com premium  # or: free | standard
 curl -X POST "$PUBLIC_URL/v1/admin/plan" -H "x-admin-token: $ADMIN_TOKEN" -H 'content-type: application/json' \
-  -d '{"email":"friend@example.com","plan":"pro"}'
+  -d '{"email":"friend@example.com","plan":"premium"}'
 ```
 
 ## Deploy (Google Compute Engine VM) — checklist
@@ -61,7 +61,7 @@ Cloud Storage volumes don't lock files and can lose concurrent SQLite writes, an
 a rollout can briefly run two writers.)
 
 1. **Stripe** (test mode first): one product with two monthly prices ($9.99
-   standard, $24.99 pro); note the price ids. Enable the Customer Portal with plan
+   standard, $19.99 premium); note the price ids. Enable the Customer Portal with plan
    switching (upgrades go through the portal; a second checkout is refused). Add a
    webhook endpoint `https://<domain>/v1/stripe/webhook` with events
    `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
@@ -72,7 +72,7 @@ a rollout can briefly run two writers.)
 3. **Anthropic / DeepL**: service API keys (DeepL API Pro for per-character pricing).
 4. **Secrets** (Secret Manager): `ast-anthropic-key`, `ast-deepl-key`,
    `ast-stripe-secret`, `ast-stripe-webhook`, `ast-stripe-price-standard`,
-   `ast-stripe-price-pro`, `ast-resend-key`, `ast-mail-from`, `ast-admin-token`
+   `ast-stripe-price-premium`, `ast-resend-key`, `ast-mail-from`, `ast-admin-token`
    (32+ random characters) — e.g.
    `printf %s "$VALUE" | gcloud secrets create ast-deepl-key --data-file=-`.
    `gce.sh` creates a dedicated `ast-proxy` service account with read access to

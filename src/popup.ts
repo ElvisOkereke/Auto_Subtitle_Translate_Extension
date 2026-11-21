@@ -58,7 +58,7 @@ interface PopupElements {
   accountUsage: HTMLDivElement;
   accountUsageBar: HTMLProgressElement;
   accountSubscribeStandard: HTMLButtonElement;
-  accountSubscribePro: HTMLButtonElement;
+  accountSubscribePremium: HTMLButtonElement;
   accountManage: HTMLButtonElement;
   accountSignOut: HTMLButtonElement;
   accountStatus: HTMLDivElement;
@@ -86,7 +86,7 @@ const ELEMENT_IDS: (keyof PopupElements)[] = [
   'startSubtitleMode', 'drawSubtitleBox', 'stopSubtitleMode', 'subtitleModeStatus',
   'engineMode', 'claudeModel', 'claudeAccess', 'anthropicApiKey', 'claudeGatewayUrl', 'claudeGatewayToken',
   'claudeGatewayAuth', 'anthropicKeyGroup', 'claudeGatewayGroup', 'claudeStatus', 'glossaryTopic', 'glossaryList',
-  'accountEmail', 'accountSendCode', 'accountCodeRow', 'accountCode', 'accountSignIn', 'signedOutView', 'signedInView', 'accountEmailShown', 'accountPlan', 'accountUsage', 'accountUsageBar', 'accountSubscribeStandard', 'accountSubscribePro', 'accountManage', 'accountSignOut', 'accountStatus',
+  'accountEmail', 'accountSendCode', 'accountCodeRow', 'accountCode', 'accountSignIn', 'signedOutView', 'signedInView', 'accountEmailShown', 'accountPlan', 'accountUsage', 'accountUsageBar', 'accountSubscribeStandard', 'accountSubscribePremium', 'accountManage', 'accountSignOut', 'accountStatus',
   'debugPanel', 'openSettings', 'closeSettings', 'mainView', 'settingsView', 'captionBar', 'translateWithGroup', 'translateWithSubscription', 'translateWithKeys', 'ownKeysGroup', 'themeChoice', 'engineSummary', 'accountSummary', 'engineSummaryValue', 'accountSummaryValue'
 ];
 
@@ -166,7 +166,7 @@ const NON_SETTING_ELEMENT_KEYS = [
   'accountUsage',
   'accountUsageBar',
   'accountSubscribeStandard',
-  'accountSubscribePro',
+  'accountSubscribePremium',
   'accountManage',
   'accountSignOut',
   'accountStatus',
@@ -187,15 +187,17 @@ const NON_SETTING_ELEMENT_KEYS = [
 
 interface AccountView {
   email: string;
-  plan: 'free' | 'standard' | 'pro';
+  plan: 'free' | 'standard' | 'premium';
   active: boolean;
   usageUsd: number;
   budgetUsd: number;
   warn: boolean;
   exhausted: boolean;
+  hoursIncluded?: number;
+  hoursLeft?: number;
 }
 
-const PLAN_LABELS: Record<string, string> = { free: 'Free', standard: 'Standard', pro: 'Pro' };
+const PLAN_LABELS: Record<string, string> = { free: 'Free', standard: 'Standard', premium: 'Premium' };
 
 class PopupController {
   private isActive: boolean;
@@ -282,6 +284,7 @@ class PopupController {
     if (choice === 'subscription') {
       e.translationProvider.value = 'subscription';
       e.claudeAccess.value = 'subscription';
+      e.engineMode.value = 'best'; // the paid plans: Claude Opus for every line
     } else {
       if (e.translationProvider.value === 'subscription') e.translationProvider.value = 'deepl';
       if (e.claudeAccess.value === 'subscription') e.claudeAccess.value = 'key';
@@ -344,18 +347,19 @@ class PopupController {
     if (account) {
       e.accountEmailShown.textContent = account.email;
       e.accountPlan.textContent = `Plan: ${PLAN_LABELS[account.plan] ?? account.plan}${account.plan !== 'free' && !account.active ? ' (payment needed)' : ''}`;
-      e.accountUsage.textContent = account.active ? `$${account.usageUsd.toFixed(2)} of $${account.budgetUsd.toFixed(2)} used this month` : '';
+      // Hours, not dollars: what people understand (typical videos; busy streams use them faster).
+      e.accountUsage.textContent = account.active ? `About ${account.hoursLeft ?? 0} of ${account.hoursIncluded ?? 0} hours left this month` : '';
       e.accountUsageBar.classList.toggle('hidden', !account.active);
-      e.accountUsageBar.value = account.budgetUsd ? Math.min(1, account.usageUsd / account.budgetUsd) : 0;
+      e.accountUsageBar.value = account.hoursIncluded ? Math.max(0, Math.min(1, (account.hoursLeft ?? 0) / account.hoursIncluded)) : 0;
       e.accountSubscribeStandard.classList.toggle('hidden', account.active);
       // One subscription per account: upgrades/changes go through Manage subscription.
-      e.accountSubscribePro.classList.toggle('hidden', account.active);
+      e.accountSubscribePremium.classList.toggle('hidden', account.active);
       e.accountManage.classList.toggle('hidden', !account.active);
       e.accountSummaryValue.textContent = account.active
-        ? `${PLAN_LABELS[account.plan] ?? account.plan}, $${account.usageUsd.toFixed(2)} of $${account.budgetUsd.toFixed(2)} used`
+        ? `${PLAN_LABELS[account.plan] ?? account.plan}, about ${account.hoursLeft ?? 0} hours left`
         : `${account.email}, not subscribed`;
       if (!account.active) this.setAccountStatus('Subscribe to translate with the hosted service (no API keys needed).');
-      else if (account.exhausted) this.setAccountStatus("This month's allowance is used up - upgrade, or use your own keys until next month.");
+      else if (account.exhausted) this.setAccountStatus("This month's hours are used up: the free translator takes over until next month (or upgrade).");
       else if (account.warn) this.setAccountStatus("You've used over 80% of this month's allowance.");
       else this.setAccountStatus('');
     }
@@ -383,7 +387,7 @@ class PopupController {
     this.renderAccount(r.account);
   }
 
-  private async openBilling(plan?: 'standard' | 'pro') {
+  private async openBilling(plan?: 'standard' | 'premium') {
     const r = await chrome.runtime.sendMessage({ type: 'BILLING_OPEN', ...(plan ? { plan } : {}) });
     if (!r?.success) this.setAccountStatus(r?.error ?? 'Could not open billing.');
   }
@@ -608,7 +612,7 @@ class PopupController {
     this.elements.accountSignIn.addEventListener('click', () => void this.signIn());
     this.elements.accountCode.addEventListener('keydown', e => e.key === 'Enter' && void this.signIn());
     this.elements.accountSubscribeStandard.addEventListener('click', () => void this.openBilling('standard'));
-    this.elements.accountSubscribePro.addEventListener('click', () => void this.openBilling('pro'));
+    this.elements.accountSubscribePremium.addEventListener('click', () => void this.openBilling('premium'));
     this.elements.accountManage.addEventListener('click', () => void this.openBilling());
     this.elements.accountSignOut.addEventListener('click', () => void this.signOut());
     for (const key of ['anthropicApiKey', 'claudeGatewayUrl', 'claudeGatewayToken'] as const) {

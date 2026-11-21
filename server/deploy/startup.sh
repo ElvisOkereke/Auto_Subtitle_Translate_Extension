@@ -30,7 +30,7 @@ umask 077
   echo "STRIPE_SECRET_KEY=$(secret ast-stripe-secret)"
   echo "STRIPE_WEBHOOK_SECRET=$(secret ast-stripe-webhook)"
   echo "STRIPE_PRICE_STANDARD=$(secret ast-stripe-price-standard)"
-  echo "STRIPE_PRICE_PRO=$(secret ast-stripe-price-pro)"
+  echo "STRIPE_PRICE_PREMIUM=$(secret ast-stripe-price-premium)"
   echo "RESEND_API_KEY=$(secret ast-resend-key)"
   echo "MAIL_FROM=$(secret ast-mail-from)"
   echo "ADMIN_TOKEN=$(secret ast-admin-token)"

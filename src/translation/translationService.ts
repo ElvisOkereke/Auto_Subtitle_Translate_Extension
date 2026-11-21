@@ -219,12 +219,20 @@ export class TranslationService {
     const fastKey = provider === 'deepl' ? secrets.deeplApiKey : provider === 'subscription' ? secrets.accountToken : provider === 'google' ? secrets.googleTranslateApiKey : '';
     const fastEndpoint = provider === 'subscription' ? (hosted ?? undefined) : provider === 'builtin' ? undefined : overrides[provider];
     const fast = async (): Promise<LineTranslateResponse> => {
-      const engine = this.deps.makeFast(provider, fastKey, fastEndpoint);
-      const result = await this.runner.run(
-        () => engine.translateOne(req.text, req.sourceLang, targetLang, { previousLines: req.previousLines, nextLines: req.nextLines }),
-        req.priority
-      );
-      return { success: true, translatedText: result.text, quality: 'fast', engine: provider };
+      const run = (p: FastProvider, key: string, endpoint?: string) => {
+        const engine = this.deps.makeFast(p, key, endpoint);
+        return this.runner.run(() => engine.translateOne(req.text, req.sourceLang, targetLang, { previousLines: req.previousLines, nextLines: req.nextLines }), req.priority);
+      };
+      try {
+        return { success: true, translatedText: (await run(provider, fastKey, fastEndpoint)).text, quality: 'fast', engine: provider };
+      } catch (error) {
+        // Subscription not active or this month's hours used up: the free translator keeps lines coming.
+        // If it can't run either, the subscription's message is the one that explains what to do.
+        if (provider !== 'subscription' || statusOf(error) !== 402) throw error;
+        const free = await run('builtin', '').catch(() => null);
+        if (!free) throw error;
+        return { success: true, translatedText: free.text, quality: 'fast', engine: 'builtin' };
+      }
     };
 
     if (req.tier === 'fast') {

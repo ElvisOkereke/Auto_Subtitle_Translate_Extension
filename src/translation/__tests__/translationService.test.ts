@@ -175,6 +175,31 @@ describe('TranslationService', () => {
     expect(await noFast.service.translateLine(request())).toEqual({ success: true, translatedText: 'BUILTIN(뽀삐 나왔네)', quality: 'fast', engine: 'builtin' });
   });
 
+  it('subscription allowance used up (402): the free built-in translator takes over', async () => {
+    const f = fakes({ settings: { translationProvider: 'subscription', claudeAccess: 'subscription' }, secrets: { anthropicApiKey: '', deeplApiKey: '', accountToken: 'acct' } });
+    f.service = new TranslationService({
+      ...f.deps,
+      makeFast: provider => ({
+        translateOne: async (text: string) =>
+          provider === 'subscription' ? Promise.reject(Object.assign(new APIError("This month's allowance is used up.", 402), { code: 'budget_exhausted' })) : { text: `BUILTIN(${text})` },
+      }),
+    });
+    expect(await f.service.translateLine(request({ tier: 'fast' }))).toEqual({ success: true, translatedText: 'BUILTIN(뽀삐 나왔네)', quality: 'fast', engine: 'builtin' });
+  });
+
+  it('402 and no free translator either: the subscription message is the one shown', async () => {
+    const f = fakes({ settings: { translationProvider: 'subscription', claudeAccess: 'subscription' }, secrets: { anthropicApiKey: '', deeplApiKey: '', accountToken: 'acct' } });
+    f.service = new TranslationService({
+      ...f.deps,
+      makeFast: provider => ({
+        translateOne: async () => Promise.reject(provider === 'subscription' ? new APIError('Subscribe to translate with your account.', 402) : new APIError('Free translation needs Google Chrome.', 401)),
+      }),
+    });
+    const r = await f.service.translateLine(request({ tier: 'fast' }));
+    expect(r.success).toBe(false);
+    expect(r.error).toMatch(/Subscribe/);
+  });
+
   it('no key at all: the fast tier is the free built-in translator', async () => {
     const f = fakes({ settings: { translationProvider: 'google' }, secrets: { deeplApiKey: '', anthropicApiKey: '' } });
     expect(await f.service.translateLine(request({ tier: 'fast' }))).toEqual({ success: true, translatedText: 'BUILTIN(뽀삐 나왔네)', quality: 'fast', engine: 'builtin' });

@@ -445,7 +445,7 @@ class SubtitleService {
     if (!baseURL) return message.type === 'ACCOUNT_STATUS' ? { success: true, available: false } : { success: false, error: 'The hosted translation service is not available in this build.' };
     const { accountToken } = await getSecrets();
     const client = new ProxyClient({ baseURL, token: accountToken || undefined });
-    const m = message as ExtensionMessage & { email?: string; code?: string; plan?: 'standard' | 'pro' };
+    const m = message as ExtensionMessage & { email?: string; code?: string; plan?: 'standard' | 'premium' };
     try {
       switch (message.type) {
         case 'ACCOUNT_START':

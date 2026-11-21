@@ -30,7 +30,7 @@ function fakeUpstreams() {
   return { calls, fetchImpl };
 }
 
-function setup(plan: 'free' | 'standard' | 'pro' = 'standard') {
+function setup(plan: 'free' | 'standard' | 'premium' = 'standard') {
   const now = { t: Date.UTC(2026, 10, 12, 12) };
   const up = fakeUpstreams();
   const deps = testDeps({ clock: () => now.t, fetch: up.fetchImpl });
@@ -71,12 +71,12 @@ describe('translation proxy', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ translations: [{ id: 'L0', text: 'CLAUDE L0' }, { id: 'L1', text: 'CLAUDE L1' }], glossaryUpdates: [] });
     expect(up.calls[0].headers['x-api-key']).toBe('sk-ant-service'); // the service's own key, server-side only
-    const expected = costUsd({ model: 'claude-sonnet-5-5', inputTokens: 1000, outputTokens: 100, cacheReadTokens: 0, cacheWriteTokens: 0 });
+    const expected = costUsd({ model: 'claude-opus-5-5', inputTokens: 1000, outputTokens: 100, cacheReadTokens: 0, cacheWriteTokens: 0 });
     expect(deps.repo.usageFor(account.id, '2026-11')).toEqual({ costUsd: expected, claudeRequests: 1, fastChars: 0 });
   });
 
   it('topic summaries go through the proxy and are metered', async () => {
-    const { call, deps, account } = setup('pro');
+    const { call, deps, account } = setup('premium');
     const res = await call('/v1/translate/topic', { video, firstLines: ['뽀삐 나왔네'], sourceLang: 'ko', targetLang: 'en' });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ topic: 'League of Legends', topicKey: 'league-of-legends', glossary: [{ source: '뽀삐', target: 'Poppy' }] });
@@ -94,29 +94,29 @@ describe('translation proxy', () => {
 
   it('at 100 % of the budget both tiers return 402 budget_exhausted and /v1/me reports it', async () => {
     const { call, deps, account, app, token } = setup('standard');
-    deps.repo.addUsage(account.id, '2026-11', { costUsd: 6, claudeRequests: 0, fastChars: 0 });
+    deps.repo.addUsage(account.id, '2026-11', { costUsd: 8, claudeRequests: 0, fastChars: 0 });
     const res = await call('/v1/translate/batch', batch());
     expect(res.status).toBe(402);
     expect((await res.json()).error).toBe('budget_exhausted');
     expect((await call('/v1/translate/fast', { text: '안녕', sourceLang: 'ko', targetLang: 'en' })).status).toBe(402);
     const me = await (await app.request('/v1/me', { headers: { authorization: `Bearer ${token}` } })).json();
-    expect(me).toMatchObject({ active: true, budgetUsd: 6, exhausted: true, warn: true });
+    expect(me).toMatchObject({ active: true, budgetUsd: 8, exhausted: true, warn: true, hoursLeft: 0 });
   });
 
   it('concurrent requests at the edge overshoot by at most the requests in flight; a new month starts at zero', async () => {
     const { call, deps, account, now } = setup('standard');
-    deps.repo.addUsage(account.id, '2026-11', { costUsd: 5.995, claudeRequests: 0, fastChars: 0 }); // $0.005 left; each request costs $0.003
+    deps.repo.addUsage(account.id, '2026-11', { costUsd: 7.995, claudeRequests: 0, fastChars: 0 }); // $0.005 left; each Opus request costs more than that
     const results = await Promise.all([call('/v1/translate/batch', batch()), call('/v1/translate/batch', batch()), call('/v1/translate/batch', batch())]);
     expect(results.every(r => r.status === 200)).toBe(true);
-    const perRequest = costUsd({ model: 'claude-sonnet-5-5', inputTokens: 1000, outputTokens: 100, cacheReadTokens: 0, cacheWriteTokens: 0 });
-    expect(deps.repo.usageFor(account.id, '2026-11').costUsd).toBeCloseTo(5.995 + 3 * perRequest);
+    const perRequest = costUsd({ model: 'claude-opus-5-5', inputTokens: 1000, outputTokens: 100, cacheReadTokens: 0, cacheWriteTokens: 0 });
+    expect(deps.repo.usageFor(account.id, '2026-11').costUsd).toBeCloseTo(7.995 + 3 * perRequest);
     expect((await call('/v1/translate/batch', batch())).status).toBe(402);
     now.t = Date.UTC(2026, 11, 1, 0, 0, 1);
     expect((await call('/v1/translate/batch', batch())).status).toBe(200);
   });
 
   it('oversized or malformed bodies are 400 and never reach upstream', async () => {
-    const { call, up } = setup('pro');
+    const { call, up } = setup('premium');
     const bad = [
       batch(17),
       batch(1, { lines: [{ id: 'L0', text: 'x'.repeat(501), previous: [], next: [] }] }),
@@ -133,15 +133,24 @@ describe('translation proxy', () => {
     expect(up.calls).toHaveLength(0);
   });
 
-  it('standard cannot select Opus (falls back to Sonnet); pro can', async () => {
+  it('both plans translate with Claude Opus (Best only); asking for another model still gets Opus', async () => {
     const std = setup('standard');
-    await std.call('/v1/translate/batch', { ...batch(), model: 'claude-opus-5-5' });
-    expect(std.up.calls[0].body.model).toBe('claude-sonnet-5-5');
-    const pro = setup('pro');
-    await pro.call('/v1/translate/batch', { ...batch(), model: 'claude-opus-5-5' });
-    expect(pro.up.calls[0].body.model).toBe('claude-opus-5-5');
-    await pro.call('/v1/translate/batch', batch());
-    expect(pro.up.calls[1].body.model).toBe('claude-opus-5-5'); // pro default
+    await std.call('/v1/translate/batch', batch());
+    expect(std.up.calls[0].body.model).toBe('claude-opus-5-5');
+    await std.call('/v1/translate/batch', { ...batch(), model: 'claude-sonnet-5-5' });
+    expect(std.up.calls[1].body.model).toBe('claude-opus-5-5');
+    const premium = setup('premium');
+    await premium.call('/v1/translate/batch', batch());
+    expect(premium.up.calls[0].body.model).toBe('claude-opus-5-5');
+  });
+
+  it('account status says how many hours of translation are included and left', async () => {
+    const { app, token } = setup('premium');
+    const me = await (await app.request('/v1/me', { headers: { authorization: `Bearer ${token}` } })).json();
+    expect(me).toMatchObject({ plan: 'premium', budgetUsd: 16.5, hoursIncluded: 10.7, hoursLeft: 10.7 });
+    const std = setup('standard');
+    const meStd = await (await std.app.request('/v1/me', { headers: { authorization: `Bearer ${std.token}` } })).json();
+    expect(meStd).toMatchObject({ budgetUsd: 8, hoursIncluded: 5.2 });
   });
 
   it('a lapsed subscription is refused on the next request', async () => {
@@ -172,7 +181,7 @@ describe('translation proxy', () => {
   });
 
   it('a body over 64 KB is refused before it is read in full', async () => {
-    const { app, token, up } = setup('pro');
+    const { app, token, up } = setup('premium');
     const huge = 'x'.repeat(70 * 1024);
     const res = await app.request('/v1/translate/batch', {
       method: 'POST',
@@ -197,7 +206,7 @@ function setupHeld() {
   const deps = testDeps({ clock: () => now.t, fetch: held });
   const app = createApp(deps);
   const account = deps.repo.upsertAccount('held@example.com');
-  deps.repo.setPlan(account.id, 'pro', 'active', 'cus_h');
+  deps.repo.setPlan(account.id, 'premium', 'active', 'cus_h');
   deps.repo.addSession(require('../auth').sha256('held-token'), account.id);
   const call = (path: string, body: unknown) =>
     app.request(path, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer held-token' }, body: JSON.stringify(body) });

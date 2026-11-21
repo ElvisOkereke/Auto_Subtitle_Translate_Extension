@@ -68,9 +68,10 @@ Topic summary, once per video watched: 808 input + 609 output tokens.
 | Typical (400 lines) | 95,282 | 82,307 | 60,187 | 20,713 |
 
 Cost per subscriber-month = tokens per hour × watch hours × your prices.
-At list-style prices: **$2.21 per busy hour, $1.54 per typical hour.** A
-$24.99 plan (after card fees) breaks even at **~11 busy or ~16 typical hours**
-of watching a month. Output is about a third of the cost (25× the cache-read
+At list-style prices: **$2.21 per busy hour, $1.54 per typical hour.** The
+plans (`docs/pricing.md`) include budgets for **5.2 typical hours (Standard,
+$9.99)** and **10.7 typical hours (Premium, $19.99)**; at list prices, Premium
+after card fees breaks even at ~8.6 busy or ~12.4 typical hours. Output is about a third of the cost (25× the cache-read
 price), cache writes about a third, input about a third.
 
 ## Many subscribers

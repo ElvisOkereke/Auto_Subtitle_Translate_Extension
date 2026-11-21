@@ -49,7 +49,7 @@ describe('ProxyClient', () => {
       if (path === '/v1/auth/verify') return { json: { token: 'new-token' } };
       if (path === '/v1/billing/checkout') return { json: { url: 'https://checkout.stripe.com/c/1' } };
       if (path === '/v1/billing/portal') return { json: { url: 'https://billing.stripe.com/p/1' } };
-      if (path === '/v1/me') return { json: { email: 'a@b.co', plan: 'pro', active: true } };
+      if (path === '/v1/me') return { json: { email: 'a@b.co', plan: 'premium', active: true } };
       return { json: { ok: true } };
     });
     const anon = new ProxyClient({ baseURL: 'http://127.0.0.1:9', fetch: f.fn });
@@ -57,8 +57,8 @@ describe('ProxyClient', () => {
     expect(await anon.verify('a@b.co', '123456')).toBe('new-token');
     expect(f.calls[0].auth).toBeUndefined();
     const client = new ProxyClient({ baseURL: 'http://127.0.0.1:9', token: 'new-token', fetch: f.fn });
-    expect(await client.me()).toMatchObject({ plan: 'pro' });
-    expect(await client.checkout('pro')).toBe('https://checkout.stripe.com/c/1');
+    expect(await client.me()).toMatchObject({ plan: 'premium' });
+    expect(await client.checkout('premium')).toBe('https://checkout.stripe.com/c/1');
     expect(await client.portal()).toBe('https://billing.stripe.com/p/1');
     await client.signout();
     expect(f.calls[f.calls.length - 1]).toMatchObject({ path: '/v1/auth/signout', auth: 'Bearer new-token' });

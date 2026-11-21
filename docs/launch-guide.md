@@ -56,10 +56,10 @@ What you need to sign up for:
 |---|---|---|
 | A domain (e.g. Cloudflare, Namecheap) | the service's HTTPS address | ~$12 / year |
 | Google Cloud project with billing | one small VM (e2-small) + Secret Manager | ~$15 / month |
-| Stripe | subscriptions ($9.99 Standard, $24.99 Pro) | 2.9% + 30¢ per charge |
+| Stripe | subscriptions ($9.99 Standard, $19.99 Premium) | 2.9% + 30¢ per charge |
 | Resend (or similar) | sign-in code emails | free up to 3,000 / month |
 | Anthropic API | Claude translations | ~$3.40 per hour of video (Opus) |
-| DeepL API Pro | fast tier for subscribers | $5.49 / month + $25 per million characters |
+| DeepL API Pro | fallback when Claude is busy or erroring (and subscribers who pick the fast engine) | $5.49 / month + $25 per million characters |
 
 Then: run Stripe in test mode first, `server/deploy/gce.sh`, point the domain
 at the VM, and tell me the domain: I'll set `DEFAULT_SERVER_URL`, rebuild, run

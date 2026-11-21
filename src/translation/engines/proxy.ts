@@ -64,7 +64,7 @@ export class ProxyError extends Error {
 
 export interface AccountStatus {
   email: string;
-  plan: 'free' | 'standard' | 'pro';
+  plan: 'free' | 'standard' | 'premium';
   status: string | null;
   active: boolean;
   month: string;
@@ -72,6 +72,9 @@ export interface AccountStatus {
   budgetUsd: number;
   warn: boolean;
   exhausted: boolean;
+  /** Hours of translation the plan includes per month, and left this month (typical videos). */
+  hoursIncluded: number;
+  hoursLeft: number;
 }
 
 export class ProxyClient {
@@ -111,7 +114,7 @@ export class ProxyClient {
     return this.request('GET', '/v1/me');
   }
 
-  async checkout(plan: 'standard' | 'pro'): Promise<string> {
+  async checkout(plan: 'standard' | 'premium'): Promise<string> {
     return (await this.request<{ url: string }>('POST', '/v1/billing/checkout', { plan })).url;
   }
 

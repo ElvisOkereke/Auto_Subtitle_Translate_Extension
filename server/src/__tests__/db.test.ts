@@ -15,8 +15,8 @@ describe('Repo (SQLite)', () => {
 
   it('plans can be set and accounts found by Stripe customer', () => {
     const a = repo.upsertAccount('a@example.com');
-    repo.setPlan(a.id, 'pro', 'active', 'cus_123');
-    expect(repo.accountById(a.id)).toMatchObject({ plan: 'pro', subscriptionStatus: 'active', stripeCustomerId: 'cus_123' });
+    repo.setPlan(a.id, 'premium', 'active', 'cus_123');
+    expect(repo.accountById(a.id)).toMatchObject({ plan: 'premium', subscriptionStatus: 'active', stripeCustomerId: 'cus_123' });
     expect(repo.accountByCustomer('cus_123')?.id).toBe(a.id);
   });
 

@@ -19,7 +19,7 @@ test.describe('Account and subscription', () => {
     await expect(popup.locator('#signedInView')).toBeVisible();
     await expect(popup.locator('#accountEmailShown')).toHaveText('fan@example.com');
     await expect(popup.locator('#accountPlan')).toContainText('Standard');
-    await expect(popup.locator('#accountUsage')).toContainText('$0.00 of $6.00');
+    await expect(popup.locator('#accountUsage')).toHaveText('About 5.2 of 5.2 hours left this month');
     await expect(popup.locator('#accountManage')).toBeVisible();
     // The token is a secret: local storage only.
     expect(Object.keys(await sw.evaluate(() => chrome.storage.sync.get(null)))).not.toContain('accountToken');
@@ -48,7 +48,7 @@ test.describe('Account and subscription', () => {
     await popup.click('#accountSignIn');
     await expect(popup.locator('#accountPlan')).toContainText('Free');
     await expect(popup.locator('#accountSubscribeStandard')).toBeVisible();
-    await expect(popup.locator('#accountSubscribePro')).toBeVisible();
+    await expect(popup.locator('#accountSubscribePremium')).toBeVisible();
     await expect(popup.locator('#accountStatus')).toContainText(/Subscribe/i);
 
     const ext = await context.newPage();
@@ -62,6 +62,42 @@ test.describe('Account and subscription', () => {
     expect(r.error).toMatch(/Subscribe/i);
   });
 
+  test('when the month is used up, the popup says so in hours and the free translator keeps lines coming', async ({ context, extensionId, openPopup, localProxy, configure, fixtureURL, sw }) => {
+    await configure({ translationProvider: 'subscription', claudeAccess: 'subscription', targetLanguage: 'en' });
+    await sw.evaluate(() => chrome.storage.local.set({ devBuiltinTranslator: 'stub' })); // no language packs in Playwright's Chromium
+    localProxy.setPlan('heavy@example.com', 'standard');
+    const account = localProxy.repo.accountByEmail('heavy@example.com')!;
+    localProxy.repo.addUsage(account.id, new Date().toISOString().slice(0, 7), { costUsd: 8, claudeRequests: 0, fastChars: 0 }); // Standard's whole budget
+    const page = await context.newPage();
+    await page.goto(`${fixtureURL}/screen-translate.html`);
+    const popup = await openPopup(page);
+    await popup.click('#openSettings');
+    await popup.fill('#accountEmail', 'heavy@example.com');
+    await popup.click('#accountSendCode');
+    await expect(popup.locator('#accountCodeRow')).toBeVisible();
+    await popup.fill('#accountCode', localProxy.lastCode('heavy@example.com'));
+    await popup.click('#accountSignIn');
+    await expect(popup.locator('#accountUsage')).toHaveText('About 0 of 5.2 hours left this month');
+    await expect(popup.locator('#accountStatus')).toContainText('free translator takes over');
+    await popup.screenshot({ path: test.info().outputPath('account-used-up.png'), fullPage: true });
+
+    const ext = await context.newPage();
+    await ext.goto(`chrome-extension://${extensionId}/popup.html`);
+    const video = { videoId: 'v', url: 'https://www.youtube.com/watch?v=v', title: 't', channel: 'c', description: 'd' };
+    const r = await ext.evaluate(
+      video => chrome.runtime.sendMessage({ type: 'TRANSLATE_SUBTITLE_LINE', tier: 'fast', text: '안녕', sourceLang: 'ko', previousLines: [], nextLines: [], priority: 'live', video }),
+      video
+    );
+    expect(r).toMatchObject({ success: true, translatedText: '[built-in] 안녕', engine: 'builtin' });
+    // The paid plans run the Best tier: Claude's 402 also ends at the free translator.
+    const best = await ext.evaluate(
+      video => chrome.runtime.sendMessage({ type: 'TRANSLATE_SUBTITLE_LINE', tier: 'best', text: '뽀삐', sourceLang: 'ko', previousLines: [], nextLines: [], priority: 'live', video }),
+      video
+    );
+    expect(best).toMatchObject({ success: true, translatedText: '[built-in] 뽀삐', engine: 'builtin' });
+    await sw.evaluate(() => chrome.storage.local.remove('devBuiltinTranslator'));
+  });
+
   test('Subscribe opens Stripe Checkout in a new tab', async ({ context, fixtureURL, openPopup, localProxy }) => {
     const page = await context.newPage();
     await page.goto(`${fixtureURL}/screen-translate.html`);
@@ -73,7 +109,7 @@ test.describe('Account and subscription', () => {
     await popup.fill('#accountCode', localProxy.lastCode('buyer@example.com'));
     await popup.click('#accountSignIn');
     const opened = context.waitForEvent('page');
-    await popup.click('#accountSubscribePro');
+    await popup.click('#accountSubscribePremium');
     const checkout = await opened;
     await expect(checkout).toHaveURL(/fake-stripe-checkout\.html$/);
   });
