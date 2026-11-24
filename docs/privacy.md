@@ -1,4 +1,4 @@
-# Privacy policy: Auto Subtitle Translator
+# Privacy policy: Translucent
 
 > **Draft for review before publishing.** It describes what the code does
 > today (November 2026). Fill in the bracketed parts, and have it checked
@@ -6,7 +6,7 @@
 
 Effective date: [date]. Contact: [contact email].
 
-Auto Subtitle Translator translates video while you watch it. It is built so
+Translucent translates video while you watch it. It is built so
 that recognition happens on your own computer and only text leaves it, and
 only to the translation service you choose.
 

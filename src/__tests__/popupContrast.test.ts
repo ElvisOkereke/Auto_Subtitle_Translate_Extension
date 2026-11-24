@@ -33,4 +33,10 @@ describe('popup colour contrast', () => {
       expect(contrast(theme.bad, theme['bad-bg'])).toBeGreaterThanOrEqual(4.5);
     });
   }
+
+  it('the running "Stop live captions" button (primary + active) keeps its red-on-pink colours on hover', () => {
+    // .button.primary:hover (yellow in dark mode) used to win, leaving red text on yellow.
+    const rule = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].find(m => m[1].split(',').map(s => s.trim()).includes('.button.primary.active:hover'));
+    expect(rule?.[2]).toMatch(/background:\s*var\(--bad-bg\)/);
+  });
 });

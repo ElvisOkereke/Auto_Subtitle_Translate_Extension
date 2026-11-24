@@ -5,30 +5,33 @@ in this folder; the package comes from `npm run package`.
 
 ## Package
 
-`release/auto-subtitle-translator-<version>.zip` (`npm run package`).
+`release/translucent-<version>.zip` (`npm run package`).
 
 ## Store listing tab
 
-**Name** (comes from `manifest.json`): Auto Subtitle Translator
+**Name** (comes from `manifest.json`, 53 of 75 characters):
+Translucent: Translate Audio & Subtitles on Any Video
 
-**Summary** (from the manifest, 120 of 132 characters):
-> Translate videos as you watch: subtitles burned into the picture, or what people say. Recognition runs on your computer.
+**Summary** (from the manifest, 119 of 132 characters):
+> Context-aware translation of what's said and what's on screen, even burned-in subtitles. Let the meaning shine through.
 
 **Description:**
 
-> Watch videos in any language as if they had been subtitled for you.
+> Translucent: let the meaning shine through.
 >
-> SUBTITLES IN THE PICTURE
-> Many videos have subtitles burned into the image: Korean game streams, Spanish football, anime, TV dramas. Browser translators can't see them. Draw a box around where the subtitles appear (a rough box is fine) and the translation appears right over the original line as the video plays. On YouTube most lines are translated before they even appear.
+> Some videos are a wall: a Korean esports stream, a Spanish match, an anime episode, a drama nobody subtitled in your language. Translucent makes that wall see-through. It translates what people say and the subtitles on screen, even subtitles burned into the picture, with translation that knows what the video is about.
 >
-> SPEECH IN THE TAB
-> No subtitles at all? Audio mode listens to the tab and shows translated captions on the video as people speak. On YouTube each caption appears as its words are spoken.
+> AUDIO: WHAT PEOPLE SAY
+> Audio mode listens to the tab and shows translated captions on the video as people speak. On YouTube each caption appears as its words are spoken.
+>
+> SUBTITLES: EVEN THE ONES BURNED INTO THE PICTURE
+> Browser translators can't read subtitles that are part of the image. Draw a box around where they appear (a rough box is fine) and the translation appears right over the original line as the video plays. On YouTube most lines are translated before they even appear.
+>
+> TRANSLATION THAT UNDERSTANDS CONTEXT
+> Add Claude and every line is translated knowing the video's title, channel and topic, with names and terms kept consistent through a glossary you can correct. Or use your own DeepL or Google key for fast, sharp translations.
 >
 > FREE, AND PRIVATE
 > In Google Chrome, translation is free: it uses Chrome's built-in translator, on your computer. Reading the subtitles and recognising speech also run on your computer, on your graphics card when there is one. Video and audio never leave your computer.
->
-> BETTER TRANSLATIONS WHEN YOU WANT THEM
-> Add your own DeepL or Google key for faster, sharper translations, and Claude for translations that know what the video is about and keep names and game terms consistent.
 >
 > GETTING STARTED
 > After installing, a setup page downloads what the extension needs once, so captions start in seconds when you want them. Then open a video, click the extension's icon and pick Subtitles or Audio.
@@ -43,7 +46,7 @@ in this folder; the package comes from `npm run package`.
 | Asset | File |
 |---|---|
 | Store icon (128×128) | `icons/icon128.png` |
-| Screenshots (1280×800) | `store/screenshot-1-subtitles.png`, `store/screenshot-2-setup.png`, `store/screenshot-3-modes.png` |
+| Screenshots (1280×800) | `store/screenshot-1-subtitles.png`, `store/screenshot-2-audio.png`, `store/screenshot-3-setup.png` (rendered by `npx tsx scripts/brand-assets.ts`) |
 | Small promo tile (440×280) | `store/promo-440x280.png` |
 
 **Official URL / Homepage:** https://github.com/ElvisOkereke/Auto_Subtitle_Translate_Extension

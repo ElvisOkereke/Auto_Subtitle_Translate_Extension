@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Auto Subtitle Translator",
+  "name": "Translucent: Translate Audio & Subtitles on Any Video",
+  "short_name": "Translucent",
   "version": "1.0.0",
-  "description": "Translate videos as you watch: subtitles burned into the picture, or what people say. Recognition runs on your computer.",
+  "description": "Context-aware translation of what's said and what's on screen, even burned-in subtitles. Let the meaning shine through.",
   
   "permissions": [
     "activeTab",
@@ -43,7 +44,7 @@
 
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Auto Subtitle Translator",
+    "default_title": "Translucent",
     "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
   },
 

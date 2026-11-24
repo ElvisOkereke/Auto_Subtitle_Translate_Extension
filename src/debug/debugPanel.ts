@@ -59,8 +59,8 @@ export class DebugPanel {
     this.host.id = 'ast-debug-panel';
     this.host.setAttribute('data-ast-owned', '');
     this.root = this.host.attachShadow({ mode: this.inspectable ? 'open' : 'closed' });
-    this.root.innerHTML = `<style>${STYLE}</style><div class="panel" role="region" aria-label="Subtitle Translator debug panel">
-      <div class="bar"><strong>Subtitle Translator: debug</strong>
+    this.root.innerHTML = `<style>${STYLE}</style><div class="panel" role="region" aria-label="Translucent debug panel">
+      <div class="bar"><strong>Translucent: debug</strong>
       <button type="button" data-act="copy">Copy report</button><button type="button" data-act="collapse">Hide</button></div>
       <div class="body"><div>Collecting…</div></div></div>`;
     this.root.addEventListener('click', e => this.onClick(e));
@@ -81,7 +81,7 @@ export class DebugPanel {
   reportText(): string {
     if (!this.last) return 'No data yet.';
     const { state, report } = this.last;
-    const lines = [`Subtitle Translator debug report, ${new Date(state.at).toISOString()}`, ''];
+    const lines = [`Translucent debug report, ${new Date(state.at).toISOString()}`, ''];
     lines.push(report.problems.length ? 'Problems:' : 'Problems: none found');
     for (const p of report.problems) lines.push(`  - ${p}`);
     for (const s of report.sections) {

@@ -1,7 +1,7 @@
 {
-  "name": "auto-subtitle-translator",
+  "name": "translucent",
   "version": "1.0.0",
-  "description": "Browser extension for auto-generating and translating subtitles",
+  "description": "Translucent: translated audio and subtitles for any video, with context-aware translation",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",
     "@fontsource/atkinson-hyperlegible": "^5.3.0",

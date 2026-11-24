@@ -1,4 +1,4 @@
-"""Builds the Chrome Web Store package: release/auto-subtitle-translator-<version>.zip
+"""Builds the Chrome Web Store package: release/translucent-<version>.zip
 
   npm run package
 
@@ -38,7 +38,7 @@ def main() -> None:
     if maps:
         sys.exit(f'source maps in the package: {maps[:3]}')
 
-    zip_path = os.path.join(ROOT, 'release', f"auto-subtitle-translator-{manifest['version']}.zip")
+    zip_path = os.path.join(ROOT, 'release', f"translucent-{manifest['version']}.zip")
     with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as z:
         for folder, _, files in os.walk(OUT):
             for f in files:

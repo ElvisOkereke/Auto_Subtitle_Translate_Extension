@@ -1,4 +1,4 @@
-/* Subtitle Translator welcome / setup page. Same tokens and type as the popup
+/* Translucent welcome / setup page. Same tokens and type as the popup
    (popup.css); the caption bar is the one signature element. */
 
 @font-face {
@@ -144,6 +144,16 @@ select {
 
 .mark-line {
   fill: var(--caption-text);
+}
+
+/* The original line shows through the translation: Translucent's mark. */
+.mark-original {
+  fill: #ffffff;
+  fill-opacity: 0.38;
+}
+
+.mark-glow {
+  fill: #fff1b8;
 }
 
 /* The signature: a video frame with the product's own subtitle on it. */

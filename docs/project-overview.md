@@ -1,6 +1,7 @@
-# Project overview: Auto Subtitle Translator
+# Project overview: Translucent
 
-A Chrome extension that translates what you watch, live: it reads subtitles
+**Translucent** (*Let the meaning shine through.*) is a Chrome extension that
+translates what you watch, live: it reads subtitles
 burned into a video, or listens to its speech, and shows the translation on
 the video as it plays. On-device machine learning handles recognition; a
 context-aware LLM handles translation; a small hosted service sells it as a

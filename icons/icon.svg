@@ -1,4 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Translucent: the dark see-through caption frame; the original line (faint, behind)
+       shows through the translation (subtitle yellow, in front), lighter where they overlap. -->
+  <defs><clipPath id="orig"><rect x="22" y="47" width="62" height="18" rx="6.5"/></clipPath></defs>
   <rect x="8" y="23.5" width="112" height="81" rx="18" fill="#171a21" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1"/>
-  <rect x="27" y="72" width="74" height="14" rx="5.5" fill="#ffd23f"/>
+  <rect x="22" y="47" width="62" height="18" rx="6.5" fill="#ffffff" fill-opacity="0.38"/>
+  <rect x="40" y="58" width="66" height="19" rx="6.5" fill="#ffd23f"/>
+  <rect x="40" y="58" width="66" height="19" rx="6.5" fill="#fff1b8" clip-path="url(#orig)"/>
 </svg>

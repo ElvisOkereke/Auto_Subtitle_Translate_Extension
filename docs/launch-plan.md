@@ -71,8 +71,8 @@ appears in the popup.
   capture; the single purpose is "translate the video you are watching".
 - Listing assets: screenshots at 1280×800 (the `docs` test project can
   render them), a 440×280 promo tile, a short and a long description.
-- Name check: "Auto Subtitle Translator" is generic; search the store for
-  clashes before committing to it.
+- Name: decided, **Translucent** ("Let the meaning shine through."), store
+  title "Translucent: Translate Audio & Subtitles on Any Video".
 
 ### Decisions only you can make
 
@@ -81,7 +81,6 @@ appears in the popup.
 | License | MIT (open), source-available, or all rights reserved | Not MIT while the hosted tier is the business: "all rights reserved, source visible" keeps the portfolio value without giving the product away |
 | Free experience | Built-in translator only, or also a small hosted allowance | Built-in translator for everyone, Claude as the paid upgrade |
 | Browsers you support | Chrome only, or also Edge, Opera GX, Brave | Chrome first; Opera GX next, since you use it (needs a pass on WebGPU and tab capture there) |
-| Brand | Keep the name, or pick a distinctive one | Decide before the listing; renaming after launch loses reviews |
 
 ## 2. Before or right after launch: everyday-user polish
 

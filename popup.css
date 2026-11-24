@@ -1,4 +1,4 @@
-/* Subtitle Translator popup.
+/* Translucent popup.
    Identity: the caption bar (the product's own on-video subtitle: dark
    see-through bar, bold subtitle yellow) carries the state and the primary
    actions; everything else stays quiet. Tokens below; light by default, dark
@@ -162,6 +162,16 @@ select {
 
 .mark-line {
   fill: var(--caption-text);
+}
+
+/* The original line shows through the translation: Translucent's mark. */
+.mark-original {
+  fill: #ffffff;
+  fill-opacity: 0.38;
+}
+
+.mark-glow {
+  fill: #fff1b8;
 }
 
 .icon-button {
@@ -404,6 +414,14 @@ input::placeholder {
   border-color: transparent;
   background: var(--bad-bg);
   color: var(--bad);
+}
+
+/* A running toggle is primary + active: stay red-on-pink under the pointer. */
+.button.danger:hover,
+.button.active:hover,
+.button.primary.active:hover {
+  background: var(--bad-bg);
+  filter: brightness(0.96);
 }
 
 .button.quiet {

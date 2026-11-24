@@ -10,10 +10,10 @@ Do part 1 now; part 2 (subscriptions) can wait until after launch.
 You can launch without the hosted service: in Chrome, translation is free out
 of the box, and anyone can add their own DeepL, Google or Claude keys.
 
-1. **Decide the name and license.**
-   - Name: the store shows `manifest.json`'s "Auto Subtitle Translator"; the
-     popup and setup page say "Subtitle Translator". Pick one (search the store
-     for clashes first) and tell me; I'll make everything match.
+1. **Decide the license.** (The name is decided: **Translucent**, store title
+   "Translucent: Translate Audio & Subtitles on Any Video". Before submitting,
+   search the store once more and grab a domain such as translucent.app or
+   gettranslucent.com if you want one.)
    - License: the repo is public with no license file. Tell me which (my
      suggestion: "all rights reserved, source visible", since the hosted tier
      is the business) and I'll add it.
@@ -30,7 +30,7 @@ of the box, and anyone can add their own DeepL, Google or Claude keys.
    $5 fee, verify the contact email. If you'll charge EU users (the
    subscription), you'll be asked to declare yourself a trader.
 5. **Build the package:** `npm run package` → upload
-   `release/auto-subtitle-translator-1.0.0.zip` with **New item**.
+   `release/translucent-1.0.0.zip` with **New item**.
 6. **Fill in the tabs** from [store/listing.md](../store/listing.md): store
    listing (description, category, images from `store/` and
    `icons/icon128.png`), privacy practices (single purpose, permission

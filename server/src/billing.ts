@@ -91,7 +91,7 @@ export function mountBilling(app: Hono<AuthEnv>, requireAccount: MiddlewareHandl
   });
 
   app.get('/billing/done', c =>
-    c.html('<!doctype html><meta charset="utf-8"><title>Auto Subtitle Translator</title><p style="font:16px system-ui;margin:3em">Done - you can close this tab and reopen the extension popup.</p>')
+    c.html('<!doctype html><meta charset="utf-8"><title>Translucent</title><p style="font:16px system-ui;margin:3em">Done - you can close this tab and reopen the extension popup.</p>')
   );
 
   app.post('/v1/stripe/webhook', async c => {

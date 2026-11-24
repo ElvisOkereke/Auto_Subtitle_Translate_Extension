@@ -39,7 +39,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): ServerConfig {
       webhookSecret: env.STRIPE_WEBHOOK_SECRET ?? '',
       prices: { standard: env.STRIPE_PRICE_STANDARD ?? '', premium: env.STRIPE_PRICE_PREMIUM ?? '' },
     },
-    mail: { resendApiKey: env.RESEND_API_KEY || undefined, from: env.MAIL_FROM ?? 'Auto Subtitle Translator <login@example.com>' },
+    mail: { resendApiKey: env.RESEND_API_KEY || undefined, from: env.MAIL_FROM ?? 'Translucent <login@example.com>' },
     devOutbox: env.DEV_OUTBOX === '1',
     trustProxyHops: proxyHops(env.TRUST_PROXY_HOPS),
   };

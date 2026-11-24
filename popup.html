@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light dark">
-    <title>Subtitle Translator</title>
+    <title>Translucent</title>
     <link rel="stylesheet" href="popup.css">
 </head>
 <body>
@@ -12,10 +12,13 @@
 <main id="mainView" class="view">
     <header class="app-header">
         <svg class="mark" viewBox="0 0 28 20" aria-hidden="true">
+            <defs><clipPath id="mark-orig-popup"><rect x="3.5" y="5.5" width="15.5" height="4.5" rx="1.6"/></clipPath></defs>
             <rect x="0.5" y="0.5" width="27" height="19" rx="4" class="mark-frame"/>
-            <rect x="5" y="11" width="18" height="4" rx="1.5" class="mark-line"/>
+            <rect x="3.5" y="5.5" width="15.5" height="4.5" rx="1.6" class="mark-original"/>
+            <rect x="8" y="8.5" width="16.5" height="4.8" rx="1.7" class="mark-line"/>
+            <rect x="8" y="8.5" width="16.5" height="4.8" rx="1.7" class="mark-glow" clip-path="url(#mark-orig-popup)"/>
         </svg>
-        <h1>Subtitle Translator</h1>
+        <h1>Translucent</h1>
         <button id="openSettings" class="icon-button" type="button" aria-label="Settings" title="Settings">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7.4-2.5.05-1-.05-1 2.1-1.65-2-3.46-2.5 1a7.6 7.6 0 0 0-1.73-1L15 3h-4l-.37 2.39a7.6 7.6 0 0 0-1.73 1l-2.5-1-2 3.46L6.55 11 6.5 12l.05 1-2.1 1.65 2 3.46 2.5-1c.53.41 1.11.75 1.73 1L11 21h4l.37-2.39a7.6 7.6 0 0 0 1.73-1l2.5 1 2-3.46L19.4 13Z"/></svg>
         </button>
@@ -309,7 +312,7 @@
         </div>
         <p class="hint">Downloads and prepares the speech model and subtitle reader ahead of use, and shows how each mode works.</p>
     </section>
-    <p class="version">Subtitle Translator 1.0</p>
+    <p class="version">Translucent 1.0</p>
 </section>
 
 <!-- Feedback for actions in either view (settings saved, errors) -->

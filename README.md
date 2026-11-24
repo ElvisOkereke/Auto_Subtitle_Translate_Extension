@@ -1,4 +1,12 @@
-# Auto Subtitle Translator
+<img src="icons/icon128.png" alt="" width="64" align="left">
+
+# Translucent
+
+**Let the meaning shine through.** Translated audio and subtitles for any
+video, with context-aware translation, so you can follow videos you couldn't
+before.
+
+<br clear="left">
 
 A Chrome extension that translates video as you watch it.
 
@@ -12,6 +20,8 @@ A Chrome extension that translates video as you watch it.
   YouTube each caption appears as its words are spoken.
 - **Screen Translate:** drag a box over text on any page for a one-shot
   translation.
+
+![Japanese football commentary captioned in English by Audio mode, as it is spoken](docs/images/audio-mode.webp)
 
 Speech recognition and subtitle reading run **on your computer**, in the
 browser, on the graphics card when there is one. **In Chrome, translation is

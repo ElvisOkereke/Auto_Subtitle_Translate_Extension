@@ -1,6 +1,7 @@
-# Auto Subtitle Translator — working notes
+# Translucent — working notes
 
-Chrome MV3 extension: live captions for tab audio (tabCapture → offscreen VAD →
+Translucent ("Let the meaning shine through.", formerly Auto Subtitle
+Translator). Chrome MV3 extension: live captions for tab audio (tabCapture → offscreen VAD →
 Whisper via transformers.js in a worker → DeepL/Google translation → on-page
 overlay) plus "Screen Translate" (drag a box over page text → translated overlay).
 

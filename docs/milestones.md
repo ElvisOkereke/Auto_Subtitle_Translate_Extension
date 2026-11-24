@@ -4,6 +4,19 @@ Wins worth sharing, newest first. Each has the headline, the proof (a number
 or what was shown working), and where the evidence lives. Numbers come from
 automated runs in a real browser (details: [performance.md](performance.md)).
 
+## 2026-11-24 — Renamed to Translucent: "Let the meaning shine through."
+
+- **New name and mark**: Translucent, with a mark where the original caption
+  line shows through the translation. Store title "Translucent: Translate
+  Audio & Subtitles on Any Video"; the old name was generic among dozens of
+  subtitle translators.
+- **Store images now show both modes from the real extension**: Subtitles
+  mode on a Korean stream, and Audio mode captioning Japanese football
+  commentary in English (on-device Whisper, real DeepL), rendered by a script
+  from the automated screenshots.
+- Fixed on the way: hovering "Stop live captions" in dark mode showed red text
+  on yellow.
+
 ## 2026-11-21 — Two plans, priced from measured costs
 
 - Standard **$9.99 (~5 hours a month)** and Premium **$19.99 (~10 hours)**,

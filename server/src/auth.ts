@@ -82,7 +82,7 @@ export class Auth {
     await this.mailer.send(
       email,
       `Your sign-in code: ${code}`,
-      `Your Auto Subtitle Translator sign-in code is ${code}.\nIt expires in 10 minutes. If you didn't ask for it, ignore this email.`
+      `Your Translucent sign-in code is ${code}.\nIt expires in 10 minutes. If you didn't ask for it, ignore this email.`
     );
     return 'sent';
   }

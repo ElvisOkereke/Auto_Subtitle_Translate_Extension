@@ -4,17 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light dark">
-    <title>Set up Subtitle Translator</title>
+    <title>Set up Translucent</title>
     <link rel="stylesheet" href="welcome.css">
 </head>
 <body>
 <main class="page">
     <header class="app-header">
         <svg class="mark" viewBox="0 0 28 20" aria-hidden="true">
+            <defs><clipPath id="mark-orig-welcome"><rect x="3.5" y="5.5" width="15.5" height="4.5" rx="1.6"/></clipPath></defs>
             <rect x="0.5" y="0.5" width="27" height="19" rx="4" class="mark-frame"/>
-            <rect x="5" y="11" width="18" height="4" rx="1.5" class="mark-line"/>
+            <rect x="3.5" y="5.5" width="15.5" height="4.5" rx="1.6" class="mark-original"/>
+            <rect x="8" y="8.5" width="16.5" height="4.8" rx="1.7" class="mark-line"/>
+            <rect x="8" y="8.5" width="16.5" height="4.8" rx="1.7" class="mark-glow" clip-path="url(#mark-orig-welcome)"/>
         </svg>
-        <span class="brand">Subtitle Translator</span>
+        <span class="brand">Translucent</span>
     </header>
 
     <div class="hero" aria-hidden="true">
