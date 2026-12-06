@@ -6,6 +6,12 @@ without their own API keys. It reuses the extension's engine code
 request against the plan's monthly budget (`src/plans.ts`, derived in
 [docs/pricing.md](../docs/pricing.md)), and takes payments with Stripe.
 
+It also serves the **website** (`web/` pages, `src/site/` scripts, built by
+`npm run web:build` into `server/dist/site`; served by `src/site.ts` with a
+strict content security policy): landing page and pricing at `/`, `/account`
+(sign in with the emailed code, hours left, subscribe, manage), `/privacy`,
+`/terms`, and `/billing/done` (where Stripe returns). One domain serves both.
+
 ```bash
 npm run server:test     # unit/integration tests (in-process, fakes for Stripe/Anthropic/DeepL/email)
 npm run server:build    # bundles server/dist/main.js and server/dist/admin.js
@@ -55,6 +61,12 @@ curl -X POST "$PUBLIC_URL/v1/admin/plan" -H "x-admin-token: $ADMIN_TOKEN" -H 'co
 
 ## Deploy (Google Compute Engine VM) — checklist
 
+**Shortcut:** with `STRIPE_SECRET_KEY`, `RESEND_API_KEY`, `ANTHROPIC_SERVICE_KEY`
+and `DEEPL_API_KEY` in `.env`, `npx tsx server/deploy/setup.ts --project <id>
+--domain <domain|sslip>` does steps 1 and 4: the Stripe product, both prices, a
+Customer Portal configuration (plan switching, cancel at period end) and the
+webhook, then every `ast-*` secret (values never printed). Then run step 5.
+
 One small VM (e2-small) with a persistent disk for SQLite, the proxy container
 behind Caddy (automatic HTTPS), secrets from Secret Manager. (Not Cloud Run: its
 Cloud Storage volumes don't lock files and can lose concurrent SQLite writes, and
@@ -72,15 +84,20 @@ a rollout can briefly run two writers.)
 3. **Anthropic / DeepL**: service API keys (DeepL API Pro for per-character pricing).
 4. **Secrets** (Secret Manager): `ast-anthropic-key`, `ast-deepl-key`,
    `ast-stripe-secret`, `ast-stripe-webhook`, `ast-stripe-price-standard`,
-   `ast-stripe-price-premium`, `ast-resend-key`, `ast-mail-from`, `ast-admin-token`
+   `ast-stripe-price-premium`, `ast-stripe-portal` (portal configuration id), `ast-resend-key`, `ast-mail-from`, `ast-admin-token`
    (32+ random characters) — e.g.
    `printf %s "$VALUE" | gcloud secrets create ast-deepl-key --data-file=-`.
    `gce.sh` creates a dedicated `ast-proxy` service account with read access to
    just these secrets and the image repository; containers on the VM can't reach
    the metadata server.
-5. **Deploy**: `PROJECT=… ZONE=us-central1-a DOMAIN=api.example.com server/deploy/gce.sh`,
+5. **Deploy**: `PROJECT=… ZONE=us-central1-a DOMAIN=translucent.example server/deploy/gce.sh`,
    then point the domain's A record at the printed IP (Caddy fetches the
    certificate). Re-run the script to roll out a new build.
+   **Testing without a domain (free):** `DOMAIN=sslip MACHINE_TYPE=e2-micro
+   DISK_TYPE=pd-standard` serves the site at `https://<ip-with-dashes>.sslip.io`
+   from GCP's always-free VM. Sign-in emails then come from Resend's test
+   sender (`MAIL_FROM=Translucent <onboarding@resend.dev>`), which only delivers
+   to the Resend account's own address: fine for testing, not for customers.
 6. **Extension**: set `DEFAULT_SERVER_URL` in `src/settings.ts` to
    `https://<domain>` — while it is `https://proxy.invalid` the account section
    and Subscription options stay hidden — then rebuild and publish.

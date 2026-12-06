@@ -1,5 +1,6 @@
 import Stripe from 'stripe';
 import { createApp } from '../app';
+import { loadConfig } from '../config';
 import { sha256 } from '../auth';
 import { setPlanCommand } from '../admin';
 import { testDeps } from './helpers';
@@ -141,6 +142,16 @@ describe('billing', () => {
     const res = await app.request('/v1/billing/portal', { method: 'POST', headers: auth });
     expect(await res.json()).toEqual({ url: 'https://billing.stripe.test/p/session_1' });
     expect(created.portal[0]).toMatchObject({ customer: 'cus_9' });
+    expect(created.portal[0].configuration).toBeUndefined(); // the account's default portal settings
+  });
+
+  it('the portal uses the configuration made by the setup script when one is set (a new Stripe account has no default)', async () => {
+    const { app, auth, deps, account, created } = setup();
+    deps.config.stripe.portalConfiguration = 'bpc_123';
+    deps.repo.setPlan(account.id, 'standard', 'active', 'cus_9');
+    await app.request('/v1/billing/portal', { method: 'POST', headers: auth });
+    expect(created.portal[0]).toMatchObject({ customer: 'cus_9', configuration: 'bpc_123' });
+    expect(loadConfig({ STRIPE_PORTAL_CONFIGURATION: 'bpc_9' }).stripe.portalConfiguration).toBe('bpc_9');
   });
 
   it('admin endpoint requires the admin token and sets the plan', async () => {

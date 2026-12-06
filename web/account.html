@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your account: Translucent</title>
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script src="account.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="icon.svg" alt="" width="30" height="30">Translucent</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/#modes">How it works</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/account" aria-current="page">Account</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap narrow">
+  <h1 class="plan-name" id="heading">Sign in</h1>
+
+  <section id="signedOut" class="panel" aria-labelledby="heading">
+    <p>Sign in with your email to subscribe or see how many hours you have left. We'll email you a 6-digit code; there's no password.</p>
+    <form id="emailForm" class="row" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <button class="button primary" type="submit" id="sendCode">Email me a code</button>
+    </form>
+    <form id="codeForm" class="row hidden" novalidate>
+      <div class="field">
+        <label for="code">6-digit code</label>
+        <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required>
+        <span class="hint" id="codeHint"></span>
+      </div>
+      <button class="button primary" type="submit" id="signIn">Sign in</button>
+    </form>
+  </section>
+
+  <section id="signedIn" class="panel hidden" aria-labelledby="heading">
+    <div class="row">
+      <div>
+        <p class="who" id="who"></p>
+        <p class="plan-name" id="planName"></p>
+      </div>
+      <button class="button signout" type="button" id="signOut">Sign out</button>
+    </div>
+    <div id="usage" class="hidden">
+      <p id="hours"></p>
+      <progress class="hours-bar" id="hoursBar" max="1" value="0" aria-labelledby="hours"></progress>
+    </div>
+    <div id="subscribe" class="hidden">
+      <p>Pick a plan. Both translate every line with Claude Opus, knowing what the video is about.</p>
+      <div class="actions spaced">
+        <button class="button" type="button" data-plan="standard">Standard: $9.99/month, about 5 hours</button>
+        <button class="button primary" type="button" data-plan="premium">Premium: $19.99/month, about 10 hours</button>
+      </div>
+    </div>
+    <div id="manageBox" class="hidden">
+      <button class="button" type="button" id="manage">Manage subscription</button>
+    </div>
+    <p class="hint" id="extensionHint">In the extension, sign in with the same email under Settings, then choose "My subscription".</p>
+  </section>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>Translucent</span>
+    <nav aria-label="Footer">
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="https://github.com/ElvisOkereke/Auto_Subtitle_Translate_Extension/issues">Support</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

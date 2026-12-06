@@ -39,6 +39,8 @@ export async function startLocalProxy(fixtureServerUrl: string): Promise<LocalPr
     STRIPE_WEBHOOK_SECRET: 'whsec_e2e',
     STRIPE_PRICE_STANDARD: 'price_std',
     STRIPE_PRICE_PREMIUM: 'price_premium',
+    // The website, built by `npm run web:build` (test:e2e runs it).
+    SITE_DIR: path.resolve(process.env.E2E_SITE_DIR ?? 'server/dist/site'),
   });
   const stripe = {
     checkout: { sessions: { create: async () => ({ url: `${fixtureServerUrl}/fake-stripe-checkout.html` }) } },

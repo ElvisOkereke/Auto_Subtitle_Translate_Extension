@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Translucent: translate the video you're watching</title>
+<meta name="description" content="A Chrome extension that translates what people say and the subtitles on screen, even subtitles burned into the picture, with translation that knows what the video is about.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="icon.svg" alt="" width="30" height="30">Translucent</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="#modes">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="/account">Account</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1><span class="caption">Let the meaning shine through.</span></h1>
+      <p class="lede">Translucent translates the video you're watching: what people say, and the subtitles on screen, even subtitles burned into the picture.</p>
+      <div class="actions">
+        <a class="button primary" data-install href="https://github.com/ElvisOkereke/Auto_Subtitle_Translate_Extension">Install for Chrome</a>
+        <a class="button" href="#pricing">See pricing</a>
+      </div>
+      <figure>
+        <img class="shot" src="images/subtitles-mode.webp" width="2560" height="1440" alt="A Korean League of Legends stream with Korean subtitles burned into the picture, and Translucent's English translation shown over them in yellow">
+        <figcaption>Korean subtitles burned into a League of Legends stream, translated in place.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="modes">
+    <div class="wrap">
+      <h2>Two ways in: the words on screen and the words out loud</h2>
+
+      <div class="mode">
+        <div class="mode-media"><img class="shot" src="images/subtitles-closeup.webp" width="1900" height="620" alt="Close-up: the English translation sits in a dark bar right over the Korean subtitle it replaces" loading="lazy"></div>
+        <div class="mode-text">
+          <h3>Subtitles mode</h3>
+          <p>Draw a rough box around where the subtitles appear. Translucent reads them from the picture and puts the translation right over the original line as the video plays.</p>
+          <ul class="facts">
+            <li><strong>0.2 seconds</strong> from a subtitle appearing to its translation on screen.</li>
+            <li>On YouTube, lines are read about <strong>28 seconds ahead</strong>, so most are translated before they appear.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mode">
+        <div class="mode-media"><img class="shot" src="images/audio-mode.webp" width="2560" height="1440" alt="Japanese football commentary with English captions from Translucent's Audio mode" loading="lazy"></div>
+        <div class="mode-text">
+          <h3>Audio mode</h3>
+          <p>Translated captions from what people say in the tab: commentary, streams, interviews, shows without subtitles in your language.</p>
+          <ul class="facts">
+            <li>On YouTube each caption lands <strong>as its words are spoken</strong>.</li>
+            <li>Speech is recognised on your computer, on your graphics card when there is one.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mode">
+        <div class="mode-media"><img class="popup-shot" src="images/popup-light.webp" width="720" height="1200" alt="The Translucent popup, translating Korean subtitles into English" loading="lazy"></div>
+        <div class="mode-text">
+          <h3>And for everything else, Screen Translate</h3>
+          <p>Drag a box over text on any page, such as a chart, a menu or a screenshot, and get it translated on the spot. Everything starts from one popup.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="context">
+    <div class="wrap">
+      <h2>Translation that knows what you're watching</h2>
+      <p class="section-intro">On a paid plan every line is translated by Claude, knowing the video's title, channel and topic, with a glossary that keeps names the same from start to finish. You can correct the glossary as you watch.</p>
+      <div class="compare">
+        <div>
+          <span class="label">On screen</span>
+          <p class="source" lang="ko">우리 팀 또 조합이.. 뽀삐한테 좀 취약하긴 한데!</p>
+          <span class="label">What it knew</span>
+          <p class="line plain">A League of Legends solo queue stream. Glossary: 뽀삐 is the champion Poppy.</p>
+        </div>
+        <div>
+          <span class="label">What you read</span>
+          <p class="line"><span class="caption">Our team composition again... We're a bit vulnerable to Poppy, though!</span></p>
+          <p class="score">On a hand-checked Korean esports test, context-aware translation got 89% of lines right, against 42–47% for Google, DeepL and Chrome's built-in translator.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="private">
+    <div class="wrap">
+      <h2 id="private">Your video and audio never leave your computer</h2>
+      <p>Reading subtitles from the picture and recognising speech both run inside your browser. Only text is translated: on your computer with Chrome's built-in translator, or by the service you choose.</p>
+    </div>
+  </section>
+
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <h2>Free in Chrome. Pay for the best translation.</h2>
+      <p class="section-intro">Plans are counted in hours of video translated each month.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>Free</h3>
+          <p class="price">$0</p>
+          <p class="hours">Unlimited, on your computer</p>
+          <ul>
+            <li>Chrome's built-in translator</li>
+            <li>Subtitles, Audio and Screen Translate</li>
+            <li>Or bring your own DeepL, Google or Anthropic key</li>
+          </ul>
+          <a class="button" data-install href="https://github.com/ElvisOkereke/Auto_Subtitle_Translate_Extension">Install for Chrome</a>
+        </div>
+        <div class="plan">
+          <h3>Standard</h3>
+          <p class="price">$9.99 <span>a month</span></p>
+          <p class="hours">About 5 hours of video</p>
+          <ul>
+            <li>Claude Opus on every line</li>
+            <li>Video context and glossary</li>
+            <li>No API keys to set up</li>
+          </ul>
+          <a class="button" href="/account?plan=standard">Choose Standard</a>
+        </div>
+        <div class="plan featured">
+          <h3>Premium</h3>
+          <p class="price">$19.99 <span>a month</span></p>
+          <p class="hours">About 10 hours of video</p>
+          <ul>
+            <li>Everything in Standard</li>
+            <li>Twice the hours</li>
+          </ul>
+          <a class="button primary" href="/account?plan=premium">Choose Premium</a>
+        </div>
+      </div>
+      <p class="fine">Hours are for typical videos; a fast-talking stream uses them about 40% faster. The popup shows how many are left. When a month's hours run out, the free translator takes over until the next month starts. Cancel any time from your account.</p>
+    </div>
+  </section>
+
+  <section class="section" id="questions">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Which browsers does it work in?</summary>
+          <p>Google Chrome on a computer. Free translation uses Chrome's built-in translator, which other Chromium browsers (Edge, Brave, Opera) don't offer; there, use a paid plan or your own translation key.</p>
+        </details>
+        <details>
+          <summary>Do I need a graphics card?</summary>
+          <p>No. Subtitle reading and speech recognition use the graphics card when there is one and the processor otherwise, which is slower. The first-run setup page checks your computer and prepares everything once, so modes start in seconds.</p>
+        </details>
+        <details>
+          <summary>Which videos can it translate?</summary>
+          <p>Videos playing in a browser tab. Subtitles mode reads subtitles that are part of the picture; Audio mode listens to the tab's sound. Some features, like reading subtitles ahead of time, are made for YouTube.</p>
+        </details>
+        <details>
+          <summary>How do I cancel?</summary>
+          <p>Sign in on the <a href="/account">account page</a> and choose Manage subscription. Your plan keeps working until the end of the period you paid for.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>Translucent</span>
+    <nav aria-label="Footer">
+      <a href="/account">Account</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="https://github.com/ElvisOkereke/Auto_Subtitle_Translate_Extension/issues">Support</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -73,6 +73,12 @@ the real server in the Playwright worker with mock upstreams, dev outbox and a
 fake Stripe, and points the extension at it via `devEndpointOverrides.server`.
 Deploy steps: `server/README.md`.
 
+Website: `web/` (pages, `site.css`) + `src/site/*.ts` (account page, Stripe
+return page), built by `npm run web:build` into `server/dist/site` and served
+by the same server (`server/src/site.ts`, strict CSP: no inline scripts or
+styles). E2E: `e2e/tests/website.spec.ts` (uses `server/dist/site`, or
+`E2E_SITE_DIR`). Same design tokens as the popup.
+
 ## Costs
 
 `npx tsx e2e/bench/cost-run.ts --variant product` measures Claude token usage

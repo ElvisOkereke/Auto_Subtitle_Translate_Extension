@@ -9,6 +9,7 @@ import { Mailer, OutboxMailer, ResendMailer } from './mailer';
 import { BUDGET_WARN_SHARE, PLANS, isActive, isPaidPlan, hoursFor } from './plans';
 import { mountTranslate } from './translate';
 import { StripeLike, mountBilling } from './billing';
+import { mountSite } from './site';
 import Stripe from 'stripe';
 
 export interface AppDeps {
@@ -118,6 +119,10 @@ export function createApp(deps: AppDeps): Hono<AuthEnv> {
       return c.json({ messages });
     });
   }
+
+  // Last: the website answers whatever the API didn't (Stripe returns to /billing/done).
+  mountSite(app, config.siteDir);
+  app.notFound(c => c.json({ error: 'not_found', message: 'Not found.' }, 404));
 
   return app;
 }

@@ -86,13 +86,13 @@ export function mountBilling(app: Hono<AuthEnv>, requireAccount: MiddlewareHandl
     if (!deps.stripe) return c.json(notConfigured, 503);
     const account: Account = c.get('account');
     if (!account.stripeCustomerId) return c.json({ error: 'bad_request', message: 'No subscription to manage yet.' }, 400);
-    const session = await deps.stripe.billingPortal.sessions.create({ customer: account.stripeCustomerId, return_url: `${config.publicUrl}/billing/done?result=portal` });
+    const session = await deps.stripe.billingPortal.sessions.create({
+      customer: account.stripeCustomerId,
+      return_url: `${config.publicUrl}/billing/done?result=portal`,
+      ...(config.stripe.portalConfiguration ? { configuration: config.stripe.portalConfiguration } : {}),
+    });
     return c.json({ url: session.url });
   });
-
-  app.get('/billing/done', c =>
-    c.html('<!doctype html><meta charset="utf-8"><title>Translucent</title><p style="font:16px system-ui;margin:3em">Done - you can close this tab and reopen the extension popup.</p>')
-  );
 
   app.post('/v1/stripe/webhook', async c => {
     if (!deps.stripe || !config.stripe.webhookSecret) return c.json(notConfigured, 503);

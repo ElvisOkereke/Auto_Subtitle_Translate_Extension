@@ -1,0 +1,13 @@
+# Only what server/Dockerfile copies is needed; never send secrets or build output.
+.env
+.env.*
+.git
+node_modules
+dist
+release
+e2e
+server/dist
+coverage
+*.db
+*.db-wal
+*.db-shm
