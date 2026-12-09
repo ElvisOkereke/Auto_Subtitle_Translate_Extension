@@ -1,11 +1,12 @@
 import { ExtensionSettings } from './types';
 
 /**
- * The hosted translation service (subscriptions). `.invalid` (reserved, never
- * resolves) until it is deployed - set it then (server/README.md). While it is
- * the placeholder, the account section and Subscription options stay hidden.
+ * The hosted translation service (subscriptions) and website. Currently the
+ * test deployment (Stripe test mode, free <ip>.sslip.io name); change it to the
+ * real domain when there is one (server/README.md). A `.invalid` URL (reserved,
+ * never resolves) hides the account section and Subscription options.
  */
-export const DEFAULT_SERVER_URL = 'https://proxy.invalid';
+export const DEFAULT_SERVER_URL = 'https://35-223-1-63.sslip.io';
 
 /** The hosted service URL, or null while none is configured (dev override wins). */
 export function hostedServiceUrl(devOverride?: string): string | null {

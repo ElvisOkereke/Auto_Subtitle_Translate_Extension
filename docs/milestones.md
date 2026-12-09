@@ -4,6 +4,18 @@ Wins worth sharing, newest first. Each has the headline, the proof (a number
 or what was shown working), and where the evidence lives. Numbers come from
 automated runs in a real browser (details: [performance.md](performance.md)).
 
+## 2026-12-09 — Translucent is live: website, accounts and payments
+
+- The website and the subscription service run on one small cloud server:
+  landing page, pricing, an account page (sign in with an emailed code, hours
+  left, subscribe, manage) and the privacy policy and terms.
+- Checked end to end on the live site by an automated browser: pay with
+  Stripe's test card, the account turns Premium (about 10.7 hours) within
+  seconds, and the real extension then translates a Korean League of Legends
+  line with Claude through the live service ("Poppy" right).
+- Running on Google Cloud's always-free machine; payments are still in Stripe's
+  test mode until launch.
+
 ## 2026-11-24 — Renamed to Translucent: "Let the meaning shine through."
 
 - **New name and mark**: Translucent, with a mark where the original caption

@@ -21,6 +21,17 @@ function setup() {
 }
 
 describe('accounts', () => {
+  it('when the email provider refuses the code email, start says so (502 email_failed), not a bare 500', async () => {
+    const failing = { send: async () => { throw new Error('Email send failed (403)'); } };
+    const app = createApp(testDeps({ mailer: failing }));
+    const errors = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const res = await post(app, '/v1/auth/start', { email: 'fan@example.com' });
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: 'email_failed', message: "We couldn't send the sign-in email. Try again in a minute." });
+    expect(errors).toHaveBeenCalled(); // the reason is logged for the operator
+    errors.mockRestore();
+  });
+
   it('sign-in: start emails a 6-digit code, verify returns a token that authenticates /v1/me', async () => {
     const { app, mailer, lastCode } = setup();
     expect((await post(app, '/v1/auth/start', { email: 'Fan@Example.com' })).status).toBe(200);

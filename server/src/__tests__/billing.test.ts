@@ -179,6 +179,14 @@ describe('billing', () => {
     expect(() => setPlanCommand(deps.repo, ['set-plan', 'cli@example.com', 'gold'])).toThrow(/plan/);
   });
 
+  it('admin CLI "session" signs an email in (operators on the VM only: checking a live deployment without reading its inbox)', () => {
+    const { deps } = setup();
+    const token = setPlanCommand(deps.repo, ['session', 'Check@Example.com']);
+    expect(token).toMatch(/^[\w-]{40,}$/);
+    expect(deps.repo.sessionAccount(sha256(token))?.email).toBe('check@example.com');
+    expect(() => setPlanCommand(deps.repo, ['session', 'not-an-email'])).toThrow(/email/);
+  });
+
   it('an unpaid checkout (payment still pending) does not activate; async_payment_succeeded does', async () => {
     const { webhook, deps, account } = setup();
     liveSub('sub_7', 'cus_7', 'price_premium', 'active');

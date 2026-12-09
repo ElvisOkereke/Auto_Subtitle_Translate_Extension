@@ -37,10 +37,12 @@ gcloud builds submit . --config server/deploy/cloudbuild.yaml --substitutions "_
 SA="ast-proxy@${PROJECT}.iam.gserviceaccount.com"
 gcloud iam service-accounts describe "$SA" >/dev/null 2>&1 ||
   gcloud iam service-accounts create ast-proxy --display-name "ast-proxy VM"
-for secret in ast-anthropic-key ast-deepl-key ast-stripe-secret ast-stripe-webhook ast-stripe-price-standard ast-stripe-price-premium ast-stripe-portal ast-resend-key ast-mail-from ast-admin-token; do
+for secret in ast-anthropic-key ast-anthropic-base-url ast-deepl-key ast-stripe-secret ast-stripe-webhook ast-stripe-price-standard ast-stripe-price-premium ast-stripe-portal ast-resend-key ast-mail-from ast-admin-token; do
   gcloud secrets add-iam-policy-binding "$secret" --member "serviceAccount:${SA}" --role roles/secretmanager.secretAccessor >/dev/null
 done
 gcloud artifacts repositories add-iam-policy-binding ast --location "$REGION" --member "serviceAccount:${SA}" --role roles/artifactregistry.reader >/dev/null
+# The VM's agents write its logs to Cloud Logging (and nothing else project-wide).
+gcloud projects add-iam-policy-binding "$PROJECT" --member "serviceAccount:${SA}" --role roles/logging.logWriter --condition=None >/dev/null
 
 # 3. Static IP, persistent disk, firewall (first run only).
 gcloud compute addresses describe "$VM" --region "$REGION" >/dev/null 2>&1 ||

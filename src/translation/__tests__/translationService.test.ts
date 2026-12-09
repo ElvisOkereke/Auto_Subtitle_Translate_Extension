@@ -3,6 +3,7 @@ import { GlossaryStore, StorageArea } from '../glossary';
 import { LineTranslateRequest, StorageUsageMeter, TranslationService, TranslationServiceDeps } from '../translationService';
 import type { TranslateBatchRequest } from '../types';
 import { DEFAULT_SETTINGS } from '../../settings';
+import * as settingsModule from '../../settings';
 
 function memoryArea(): StorageArea & { data: Record<string, any> } {
   const data: Record<string, any> = {};
@@ -398,8 +399,14 @@ describe('TranslationService', () => {
 
   it('subscription access is unavailable while no hosted service is configured', async () => {
     const f = fakes({ settings: { claudeAccess: 'subscription' }, secrets: { accountToken: 'acct-token' } });
-    (f.service as any).deps.overrides = async () => ({}); // no dev server, placeholder default
-    expect(await f.service.plan()).toEqual({ fast: true, best: false });
+    (f.service as any).deps.overrides = async () => ({}); // no dev server
+    // A build whose DEFAULT_SERVER_URL is the .invalid placeholder: no hosted service.
+    const notConfigured = jest.spyOn(settingsModule, 'hostedServiceUrl').mockReturnValue(null);
+    try {
+      expect(await f.service.plan()).toEqual({ fast: true, best: false });
+    } finally {
+      notConfigured.mockRestore();
+    }
   });
 
   it('a live line waits less for a slow topic summary than a read-ahead line does', async () => {

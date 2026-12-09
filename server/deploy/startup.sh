@@ -25,7 +25,13 @@ secret() { gcloud secrets versions access latest --secret "$1"; }
 umask 077
 {
   echo "PUBLIC_URL=https://$(md domain)"
-  echo "ANTHROPIC_API_KEY=$(secret ast-anthropic-key)"
+  echo "ANTHROPIC_BASE_URL=$(secret ast-anthropic-base-url)"
+  # Direct Anthropic keys go in x-api-key; gateway keys as a Bearer token.
+  ANTHROPIC_KEY=$(secret ast-anthropic-key)
+  case "$ANTHROPIC_KEY" in
+    sk-ant-*) echo "ANTHROPIC_API_KEY=$ANTHROPIC_KEY" ;;
+    *) echo "ANTHROPIC_AUTH_TOKEN=$ANTHROPIC_KEY" ;;
+  esac
   echo "DEEPL_API_KEY=$(secret ast-deepl-key)"
   echo "STRIPE_SECRET_KEY=$(secret ast-stripe-secret)"
   echo "STRIPE_WEBHOOK_SECRET=$(secret ast-stripe-webhook)"

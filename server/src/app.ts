@@ -78,7 +78,13 @@ export function createApp(deps: AppDeps): Hono<AuthEnv> {
   app.post('/v1/auth/start', async c => {
     const body = await c.req.json().catch(() => null);
     if (!validEmail(body?.email)) return c.json({ error: 'bad_request', message: 'Enter a valid email address.' }, 400);
-    const result = await auth.start(body.email, clientIp(c, config.trustProxyHops));
+    let result: Awaited<ReturnType<typeof auth.start>>;
+    try {
+      result = await auth.start(body.email, clientIp(c, config.trustProxyHops));
+    } catch (error) {
+      console.error('Sign-in email failed:', (error as Error).message);
+      return c.json({ error: 'email_failed', message: "We couldn't send the sign-in email. Try again in a minute." }, 502);
+    }
     if (result === 'rate_limited') return c.json({ error: 'rate_limited', message: 'Too many codes requested. Try again later.' }, 429);
     return c.json({ ok: true });
   });

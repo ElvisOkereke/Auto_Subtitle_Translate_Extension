@@ -16,7 +16,7 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'ui', testIgnore: /captions|perf|spike|live|judge|domain-bench|subtitle-(ocr|mode|readahead|claude|real)|youtube|screen-real|docs-screenshots|free-tier-chrome/ },
+    { name: 'ui', testIgnore: /captions|perf|spike|live|judge|domain-bench|subtitle-(ocr|mode|readahead|claude|real)|youtube|screen-real|docs-screenshots|free-tier-chrome|deployed/ },
     // Speech tests share one persistent profile so the Whisper model is only
     // downloaded once; Chromium locks a profile dir, so they run serially.
     { name: 'captions', testMatch: /captions/, workers: 1, timeout: 600_000 },
@@ -34,5 +34,7 @@ export default defineConfig({
     // README / portfolio screenshots of the real extension (opt-in, real DeepL): npx playwright test --project=docs
     { name: 'docs', testMatch: /docs-screenshots/, workers: 1, timeout: 300_000 },
     { name: 'screen', testMatch: /screen-real/, workers: 1, timeout: 2_400_000 },
+    // The live deployment (opt-in, Stripe test mode, one real Claude request): E2E_SITE_URL=... E2E_SITE_TOKEN=...
+    { name: 'deployed', testMatch: /deployed/, workers: 1, timeout: 300_000 },
   ],
 });

@@ -79,6 +79,12 @@ by the same server (`server/src/site.ts`, strict CSP: no inline scripts or
 styles). E2E: `e2e/tests/website.spec.ts` (uses `server/dist/site`, or
 `E2E_SITE_DIR`). Same design tokens as the popup.
 
+Live test deployment: https://35-223-1-63.sslip.io (GCP `translucent-cloud-project`,
+VM `ast-proxy`, us-central1-a, e2-micro; Stripe TEST mode; Claude via the org
+gateway). `DEFAULT_SERVER_URL` in `src/settings.ts` points there. Deploy:
+`server/deploy/setup.ts` then `gce.sh` (server/README.md). Check it with the
+opt-in `deployed` Playwright project (`E2E_SITE_URL`, `E2E_SITE_TOKEN`).
+
 ## Costs
 
 `npx tsx e2e/bench/cost-run.ts --variant product` measures Claude token usage

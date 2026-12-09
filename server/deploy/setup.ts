@@ -5,7 +5,8 @@
 //   npx tsx server/deploy/setup.ts --project translucent-cloud-project --domain sslip
 //
 // .env needs: STRIPE_SECRET_KEY (sk_test_... for testing), RESEND_API_KEY,
-// ANTHROPIC_SERVICE_KEY (a direct sk-ant- key for the hosted service), DEEPL_API_KEY.
+// ANTHROPIC_SERVICE_KEY (a direct sk-ant- key, or a gateway key with
+// ANTHROPIC_BASE_URL set: it is then sent to the gateway as a Bearer token), DEEPL_API_KEY.
 // Optional: MAIL_FROM (default: Resend's test sender, which only delivers to
 // the Resend account's own address).
 // --domain sslip reserves the VM's static IP (the same one gce.sh uses) and uses
@@ -26,7 +27,7 @@ function readEnv(file = '.env'): Record<string, string> {
     const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(line);
     if (m) out[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
   }
-  return { ...out, ...Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(STRIPE_SECRET_KEY|RESEND_API_KEY|ANTHROPIC_SERVICE_KEY|DEEPL_API_KEY|MAIL_FROM)$/.test(k)) as [string, string][]) };
+  return { ...out, ...Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(STRIPE_SECRET_KEY|RESEND_API_KEY|ANTHROPIC_SERVICE_KEY|ANTHROPIC_BASE_URL|DEEPL_API_KEY|MAIL_FROM)$/.test(k)) as [string, string][]) };
 }
 
 const isWindows = process.platform === 'win32';
@@ -48,11 +49,13 @@ let domain = arg('domain');
 if (!domain) throw new Error('Pass --domain sslip (free test name) or --domain <your domain>.');
 const missing = ['STRIPE_SECRET_KEY', 'RESEND_API_KEY', 'ANTHROPIC_SERVICE_KEY', 'DEEPL_API_KEY'].filter(k => !env[k]);
 if (missing.length) throw new Error(`Add to .env: ${missing.join(', ')}`);
-if (!env.ANTHROPIC_SERVICE_KEY.startsWith('sk-ant-')) throw new Error('ANTHROPIC_SERVICE_KEY must be a direct Anthropic API key (sk-ant-...).');
+const directAnthropic = env.ANTHROPIC_SERVICE_KEY.startsWith('sk-ant-');
+const anthropicBaseUrl = (directAnthropic ? env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com' : env.ANTHROPIC_BASE_URL ?? '').replace(/\/+$/, '');
+if (!/^https:\/\//.test(anthropicBaseUrl)) throw new Error('A gateway key (not sk-ant-...) needs ANTHROPIC_BASE_URL (https://...).');
 if (!/^sk_(test|live)_/.test(env.STRIPE_SECRET_KEY)) throw new Error('STRIPE_SECRET_KEY must be a Stripe secret key (sk_test_... or sk_live_...).');
 
 async function main() {
-  console.log(`Project ${project}, region ${region}`);
+  console.log(`Project ${project}, region ${region}; Claude via ${anthropicBaseUrl} (${directAnthropic ? 'API key' : 'gateway, Bearer token'})`);
   must(['services', 'enable', 'compute.googleapis.com', 'secretmanager.googleapis.com', `--project=${project}`]);
 
   if (domain === 'sslip') {
@@ -68,15 +71,21 @@ async function main() {
   // ---- Stripe ----
   const stripe = new Stripe(env.STRIPE_SECRET_KEY);
   const mode = env.STRIPE_SECRET_KEY.startsWith('sk_live_') ? 'live' : 'test';
-  const product = await stripe.products.retrieve('translucent').catch(() =>
-    stripe.products.create({ id: 'translucent', name: 'Translucent', description: 'Context-aware translation of video subtitles and speech with Claude Opus.' })
-  );
-  async function price(lookupKey: string, nickname: string, cents: number) {
+  // One product per plan: the Customer Portal only switches between products
+  // (one price per billing interval each).
+  const productFor = (id: string, name: string, description: string) =>
+    stripe.products.retrieve(id).catch(() => stripe.products.create({ id, name, description }));
+  const standardProduct = await productFor('translucent-standard', 'Translucent Standard', 'About 5 hours a month of video translated with Claude Opus.');
+  const premiumProduct = await productFor('translucent-premium', 'Translucent Premium', 'About 10 hours a month of video translated with Claude Opus.');
+  async function price(product: string, lookupKey: string, nickname: string, cents: number) {
     const found = (await stripe.prices.list({ lookup_keys: [lookupKey], active: true })).data[0];
-    return found ?? stripe.prices.create({ product: product.id, lookup_key: lookupKey, nickname, currency: 'usd', unit_amount: cents, recurring: { interval: 'month' } });
+    if (found && found.product === product && found.unit_amount === cents) return found;
+    const created = await stripe.prices.create({ product, lookup_key: lookupKey, transfer_lookup_key: true, nickname, currency: 'usd', unit_amount: cents, recurring: { interval: 'month' } });
+    if (found) await stripe.prices.update(found.id, { active: false }); // replaced: no new checkouts on it
+    return created;
   }
-  const standard = await price('translucent_standard_monthly', 'Standard', 999);
-  const premium = await price('translucent_premium_monthly', 'Premium', 1999);
+  const standard = await price(standardProduct.id, 'translucent_standard_monthly', 'Standard', 999);
+  const premium = await price(premiumProduct.id, 'translucent_premium_monthly', 'Premium', 1999);
 
   const portalParams: Stripe.BillingPortal.ConfigurationCreateParams = {
     business_profile: { headline: 'Translucent: manage your plan', privacy_policy_url: `${site}/privacy`, terms_of_service_url: `${site}/terms` },
@@ -91,7 +100,10 @@ async function main() {
         enabled: true,
         default_allowed_updates: ['price'],
         proration_behavior: 'create_prorations',
-        products: [{ product: product.id, prices: [standard.id, premium.id] }],
+        products: [
+          { product: standardProduct.id, prices: [standard.id] },
+          { product: premiumProduct.id, prices: [premium.id] },
+        ],
       },
     },
   };
@@ -131,6 +143,7 @@ async function main() {
     }
   }
   put('ast-anthropic-key', env.ANTHROPIC_SERVICE_KEY);
+  put('ast-anthropic-base-url', anthropicBaseUrl);
   put('ast-deepl-key', env.DEEPL_API_KEY);
   put('ast-stripe-secret', env.STRIPE_SECRET_KEY);
   put('ast-stripe-webhook', webhook.secret!);

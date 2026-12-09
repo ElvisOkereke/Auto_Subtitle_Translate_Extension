@@ -106,6 +106,27 @@ a rollout can briefly run two writers.)
 8. **Backups**: snapshot the data disk on a schedule
    (`gcloud compute resource-policies create snapshot-schedule …`).
 
+**Operating the VM** (the stack lives in root-owned `/opt/ast-proxy`):
+
+```bash
+gcloud compute ssh ast-proxy --zone us-central1-a --command 'sudo sh -c "docker logs --tail 50 \$(docker ps -qf name=proxy-proxy)"'
+# operator CLI inside the container: set-plan <email> <plan>, or session <email>
+# (prints a sign-in token, for checking a deployment without its inbox)
+gcloud compute ssh ast-proxy --zone us-central1-a --command 'sudo sh -c "docker exec \$(docker ps -qf name=proxy-proxy) node admin.js session you@example.com"'
+```
+
+(`docker compose exec` there needs the IMAGE/DOMAIN variables; `docker exec`
+doesn't.) **Checking a deployment end to end** (Stripe test mode: pays with
+the 4242 test card, waits for the webhook, one real Claude request, then the
+real extension translating through it):
+`E2E_SITE_URL=https://<domain> E2E_SITE_TOKEN=<token from session> npx playwright test --project=deployed`.
+
+Lessons from the first deploy: the Customer Portal can only switch between
+*products* (setup.ts makes one per plan); on a brand-new project Cloud Build
+fails with "Caller does not have required permission" until its service
+identity exists (`gcloud beta services identity create --service=cloudbuild.googleapis.com`);
+Resend's test sender delivers only to the Resend account's own address.
+
 Behind an extra load balancer in front of Caddy, set `TRUST_PROXY_HOPS=2`.
 Scaling past one VM: move the repository (`src/db.ts`) to Postgres (Cloud SQL)
 and the in-flight counters to the database or Redis.
