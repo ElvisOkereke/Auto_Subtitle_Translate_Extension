@@ -83,7 +83,10 @@ Live test deployment: https://35-223-1-63.sslip.io (GCP `translucent-cloud-proje
 VM `ast-proxy`, us-central1-a, e2-micro; Stripe TEST mode; Claude via the org
 gateway). `DEFAULT_SERVER_URL` in `src/settings.ts` points there. Deploy:
 `server/deploy/setup.ts` then `gce.sh` (server/README.md). Check it with the
-opt-in `deployed` Playwright project (`E2E_SITE_URL`, `E2E_SITE_TOKEN`).
+opt-in `deployed` Playwright project (`E2E_SITE_URL`, `E2E_SITE_TOKEN`,
+`E2E_SITE_DELETE_TOKEN`; `E2E_BROWSER=chrome`: Stripe Checkout shows bots an
+invisible hCaptcha, so the subscribed test account stays subscribed between runs).
+Server data retention is promised in `web/privacy.html` and enforced by `Repo.prune`.
 
 ## Costs
 

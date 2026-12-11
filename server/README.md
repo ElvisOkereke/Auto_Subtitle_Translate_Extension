@@ -119,7 +119,9 @@ gcloud compute ssh ast-proxy --zone us-central1-a --command 'sudo sh -c "docker 
 doesn't.) **Checking a deployment end to end** (Stripe test mode: pays with
 the 4242 test card, waits for the webhook, one real Claude request, then the
 real extension translating through it):
-`E2E_SITE_URL=https://<domain> E2E_SITE_TOKEN=<token from session> npx playwright test --project=deployed`.
+`E2E_SITE_URL=https://<domain> E2E_SITE_TOKEN=<token from session> E2E_SITE_DELETE_TOKEN=<token for a second account> E2E_BROWSER=chrome npx playwright test --project=deployed`.
+The subscribed account stays subscribed between runs: Stripe shows an invisible
+hCaptcha to repeated automated checkouts (installed Chrome gets through more often).
 
 Lessons from the first deploy: the Customer Portal can only switch between
 *products* (setup.ts makes one per plan); on a brand-new project Cloud Build

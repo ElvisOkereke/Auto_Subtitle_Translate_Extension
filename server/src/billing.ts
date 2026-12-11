@@ -14,6 +14,7 @@ export interface StripeLike {
   billingPortal: { sessions: { create(params: Stripe.BillingPortal.SessionCreateParams): Promise<{ url: string }> } };
   webhooks: { constructEvent(payload: string, header: string, secret: string): Stripe.Event };
   subscriptions: { retrieve(id: string): Promise<Stripe.Subscription> };
+  customers: { del(id: string): Promise<unknown> };
 }
 
 /** Subscription states during which the account already has (or owes for) a subscription. */
@@ -92,6 +93,24 @@ export function mountBilling(app: Hono<AuthEnv>, requireAccount: MiddlewareHandl
       ...(config.stripe.portalConfiguration ? { configuration: config.stripe.portalConfiguration } : {}),
     });
     return c.json({ url: session.url });
+  });
+
+  // Delete the account: its Stripe customer first (that ends any subscription and
+  // removes saved cards), then everything stored here. If Stripe can't be
+  // reached, nothing is deleted, so no subscription keeps billing a deleted account.
+  app.post('/v1/account/delete', requireAccount, async c => {
+    const account: Account = c.get('account');
+    if (account.stripeCustomerId) {
+      if (!deps.stripe) return c.json(notConfigured, 503);
+      try {
+        await deps.stripe.customers.del(account.stripeCustomerId);
+      } catch (error) {
+        console.error('Account deletion: Stripe customer not deleted:', (error as Error).message);
+        return c.json({ error: 'delete_failed', message: "Your account couldn't be deleted right now. Try again in a minute." }, 502);
+      }
+    }
+    repo.deleteAccount(account.id);
+    return c.json({ ok: true });
   });
 
   app.post('/v1/stripe/webhook', async c => {

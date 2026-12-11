@@ -49,7 +49,7 @@ Translucent: Translate Audio & Subtitles on Any Video
 | Screenshots (1280×800) | `store/screenshot-1-subtitles.png`, `store/screenshot-2-audio.png`, `store/screenshot-3-setup.png` (rendered by `npx tsx scripts/brand-assets.ts`) |
 | Small promo tile (440×280) | `store/promo-440x280.png` |
 
-**Official URL / Homepage:** https://github.com/ElvisOkereke/Auto_Subtitle_Translate_Extension
+**Official URL / Homepage:** https://35-223-1-63.sslip.io (the website; swap for the real domain later)
 **Support URL:** https://github.com/ElvisOkereke/Auto_Subtitle_Translate_Extension/issues
 
 ## Privacy practices tab
@@ -77,16 +77,16 @@ Hugging Face at pinned versions with checksums.
   sent to the translation service the user chooses (DeepL, Google, Anthropic or
   the extension's hosted service). With Chrome's built-in translator nothing is
   sent.
-- *Personally identifiable information*: only if the user signs in to the
-  hosted service (email address). Not applicable while the hosted service is
-  not launched.
+- *Personally identifiable information*: the email address, only if the user
+  signs in to subscribe.
+- *Authentication information*: the sign-in token for the user's own account
+  (kept in local extension storage, sent only to Translucent's server).
 
 Certify: not sold to third parties; not used or transferred for purposes
 unrelated to the item's single purpose; not used for creditworthiness or
 lending.
 
-**Privacy policy URL:** where you publish `docs/privacy.md` (see
-`docs/launch-guide.md`).
+**Privacy policy URL:** https://35-223-1-63.sslip.io/privacy
 
 ## Distribution tab
 

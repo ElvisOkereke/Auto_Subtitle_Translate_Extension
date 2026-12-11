@@ -5,42 +5,37 @@ package, the listing text and images, a draft privacy policy, and a deployable
 hosted service. What's left needs your accounts, your money or your decisions.
 Do part 1 now; part 2 (subscriptions) can wait until after launch.
 
-## Part 1: Chrome Web Store (about an hour of your time, then review)
+## Part 1: Chrome Web Store
 
-You can launch without the hosted service: in Chrome, translation is free out
-of the box, and anyone can add their own DeepL, Google or Claude keys.
+Status (2026-12-11): the website is live at https://35-223-1-63.sslip.io with
+the privacy policy at `/privacy` (reviewed against the code) and terms at
+`/terms`; subscriptions work end to end in Stripe test mode; the store package
+builds with `npm run package`.
 
-1. **Decide the license.** (The name is decided: **Translucent**, store title
-   "Translucent: Translate Audio & Subtitles on Any Video". Before submitting,
-   search the store once more and grab a domain such as translucent.app or
-   gettranslucent.com if you want one.)
-   - License: the repo is public with no license file. Tell me which (my
-     suggestion: "all rights reserved, source visible", since the hosted tier
-     is the business) and I'll add it.
-2. **Finish the privacy policy.** Open `docs/privacy.md`, fill in the
-   effective date, a contact email you're happy to publish, and the email
-   provider (only needed once the hosted service exists). Remove the "Draft"
-   note at the top.
-3. **Publish the privacy policy at a public URL.** Simplest: once it's
-   committed, use the GitHub link
-   `https://github.com/ElvisOkereke/Auto_Subtitle_Translate_Extension/blob/main/docs/privacy.md`.
-   (Or ask me to set up a GitHub Pages page for it.)
-4. **Create a developer account:** https://chrome.google.com/webstore/devconsole,
-   sign in with the Google account you want as publisher, pay the one-time
-   $5 fee, verify the contact email. If you'll charge EU users (the
-   subscription), you'll be asked to declare yourself a trader.
-5. **Build the package:** `npm run package` → upload
-   `release/translucent-1.0.0.zip` with **New item**.
-6. **Fill in the tabs** from [store/listing.md](../store/listing.md): store
-   listing (description, category, images from `store/` and
-   `icons/icon128.png`), privacy practices (single purpose, permission
-   justifications, remote code: No, data usage, privacy policy URL),
-   distribution (Unlisted first).
-7. **Submit for review.** Expect a few days to a few weeks: tab capture and
-   access to all sites get a closer look. If they ask questions, paste me the
-   message and I'll draft the answer.
-8. **Test the published version** (Unlisted link) in a fresh Chrome profile,
-   share it with a few people, then switch to Public.
+Left, in order:
+
+1. **License.** `package.json` says MIT but there's no LICENSE file. Pick one
+   (MIT, or "all rights reserved, source visible" since the hosted tier is the
+   business) and I'll add it.
+2. **A contact email** for the store listing. The privacy policy sends private
+   requests to "the developer contact email on the store page", so it must be
+   one you're happy to publish (a new free Gmail like translucent.support@ is fine).
+3. **Developer account:** https://chrome.google.com/webstore/devconsole, the
+   Google account you want as publisher, **one-time $5 fee**, verify the
+   contact email. Charging EU users makes you a "trader": the dashboard then
+   asks for an address and phone number that EU users can see.
+4. **Upload** `release/translucent-<version>.zip` (`npm run package`) with
+   **New item**, fill the tabs from [store/listing.md](../store/listing.md)
+   (privacy URL and data usage are filled in there), distribution **Unlisted**.
+5. **Submit.** Days to a few weeks (tab capture and all-sites access get a
+   closer look). Paste me any reviewer message and I'll draft the answer.
+6. **Test the Unlisted link** in a fresh Chrome profile, then switch to Public.
+
+Free alternatives to the $5: Microsoft Edge Add-ons (free account) runs the
+same package, though Edge has no built-in translator, so its users need a plan
+or their own key; or a GitHub release that people load unpacked (developer
+mode, no automatic updates). Firefox can't run it (no tab capture or
+offscreen documents).
 
 Updates later: bump `version` in `manifest.json`, `npm run package`, upload
 the new zip in the dashboard.

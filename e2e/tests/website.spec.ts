@@ -115,6 +115,26 @@ test.describe('Website', () => {
     await expect(page.locator('#signedOut')).toBeVisible();
   });
 
+  test('a subscriber can delete their account from the account page, after confirming', async ({ context, localProxy }) => {
+    localProxy.setPlan('leaving@example.com', 'premium');
+    const page = await context.newPage();
+    await page.goto(`${localProxy.url}/account`);
+    await signIn(page, 'leaving@example.com', () => localProxy.lastCode('leaving@example.com'));
+    await page.click('#deleteStart');
+    await expect(page.locator('#deleteWarning')).toContainText('subscription ends now');
+    await page.screenshot({ path: test.info().outputPath('account-delete-confirm.png'), fullPage: true });
+    await page.click('#deleteNo'); // changing your mind keeps it
+    await expect(page.locator('#deleteConfirm')).toBeHidden();
+    expect(localProxy.repo.accountByEmail('leaving@example.com')).not.toBeNull();
+    await page.click('#deleteStart');
+    await page.click('#deleteYes');
+    await expect(page.locator('#signedOut')).toBeVisible();
+    await expect(page.locator('#status')).toHaveText('Your account was deleted.');
+    expect(localProxy.repo.accountByEmail('leaving@example.com')).toBeNull();
+    await page.reload();
+    await expect(page.locator('#signedOut')).toBeVisible();
+  });
+
   test('the page Stripe returns to says what happened', async ({ context, localProxy }) => {
     const page = await context.newPage();
     await page.goto(`${localProxy.url}/billing/done?result=success`);

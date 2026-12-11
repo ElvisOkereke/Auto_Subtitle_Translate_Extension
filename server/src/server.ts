@@ -13,6 +13,10 @@ export interface RunningServer {
 
 export async function startServer(config: ServerConfig): Promise<RunningServer> {
   const repo = new Repo(config.dbPath);
+  // Old rate-limit records, codes, sessions and Stripe event ids: now and hourly.
+  repo.prune();
+  const pruning = setInterval(() => repo.prune(), 60 * 60_000);
+  pruning.unref();
   const app = createApp({ config, repo });
   const server = serve({ fetch: app.fetch, port: config.port });
   await new Promise<void>(resolve => (server.listening ? resolve() : server.once('listening', () => resolve())));
@@ -24,6 +28,7 @@ export async function startServer(config: ServerConfig): Promise<RunningServer> 
       new Promise<void>(resolve => {
         if (stopped) return resolve();
         stopped = true;
+        clearInterval(pruning);
         (server as { closeAllConnections?: () => void }).closeAllConnections?.();
         server.close(() => {
           repo.close();

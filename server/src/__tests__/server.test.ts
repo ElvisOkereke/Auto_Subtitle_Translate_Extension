@@ -20,4 +20,22 @@ describe('server lifecycle', () => {
     reopened.close();
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   });
+
+  it('old records are pruned when the server starts and every hour after', async () => {
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
+    const prune = jest.spyOn(Repo.prototype, 'prune');
+    const config = { ...loadConfig({ DEV_OUTBOX: '1', TRUST_PROXY_HOPS: '0' }), port: 0, dbPath: ':memory:' };
+    const running = await startServer(config);
+    try {
+      expect(prune).toHaveBeenCalledTimes(1);
+      jest.advanceTimersByTime(60 * 60_000);
+      expect(prune).toHaveBeenCalledTimes(2);
+    } finally {
+      await running.stop();
+      jest.advanceTimersByTime(2 * 60 * 60_000);
+      expect(prune).toHaveBeenCalledTimes(2); // stopped: no more
+      prune.mockRestore();
+      jest.useRealTimers();
+    }
+  });
 });

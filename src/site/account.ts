@@ -152,6 +152,28 @@ function setup() {
     })
   );
 
+  $<HTMLButtonElement>('deleteStart').addEventListener('click', () => {
+    $('deleteConfirm').classList.remove('hidden');
+    $('deleteStart').classList.add('hidden');
+    $<HTMLButtonElement>('deleteNo').focus();
+  });
+  $<HTMLButtonElement>('deleteNo').addEventListener('click', () => {
+    $('deleteConfirm').classList.add('hidden');
+    $('deleteStart').classList.remove('hidden');
+  });
+  $<HTMLButtonElement>('deleteYes').addEventListener('click', event =>
+    void busy(event.currentTarget as HTMLButtonElement, async () => {
+      await api('/v1/account/delete', {});
+      token = '';
+      writeToken('');
+      $('deleteConfirm').classList.add('hidden');
+      $('deleteStart').classList.remove('hidden');
+      $('codeForm').classList.add('hidden');
+      showSignedOut();
+      setStatus('Your account was deleted.', 'ok');
+    })
+  );
+
   $<HTMLButtonElement>('signOut').addEventListener('click', event =>
     void busy(event.currentTarget as HTMLButtonElement, async () => {
       await api('/v1/auth/signout', {}).catch(() => undefined); // signed out here either way

@@ -46,6 +46,7 @@ export async function startLocalProxy(fixtureServerUrl: string): Promise<LocalPr
     checkout: { sessions: { create: async () => ({ url: `${fixtureServerUrl}/fake-stripe-checkout.html` }) } },
     billingPortal: { sessions: { create: async () => ({ url: `${fixtureServerUrl}/fake-stripe-portal.html` }) } },
     webhooks: { constructEvent: () => { throw new Error('not used in E2E'); } },
+    customers: { del: async (id: string) => ({ id, deleted: true }) },
   };
   const app = createApp({ config, repo, mailer, stripe: stripe as never });
   const server = serve({ fetch: app.fetch, port: 0, hostname: '127.0.0.1' });

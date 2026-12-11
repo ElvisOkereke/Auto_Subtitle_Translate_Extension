@@ -21,35 +21,73 @@
 
 <main class="wrap narrow doc">
   <h1>Privacy policy</h1>
-  <p class="meta">Effective 6 December 2026. Questions: <a href="https://github.com/ElvisOkereke/Auto_Subtitle_Translate_Extension/issues">open an issue</a>.</p>
+  <p class="meta">Effective 11 December 2026.</p>
 
-  <p>Translucent translates video while you watch it. It is built so that recognition happens on your own computer and only text leaves it, and only to the translation service you choose.</p>
+  <p>Translucent is a browser extension that translates the video you're watching, plus optional paid plans sold on this website. It is built so that recognition happens on your own computer, only text leaves it, and only to the translation service you choose. This policy explains what is collected, why, where it goes, how long it is kept, and how to delete it.</p>
+
+  <h2>In short</h2>
+  <ul>
+    <li>Video pictures and audio never leave your computer.</li>
+    <li>With the free built-in translator, nothing you watch leaves your computer at all.</li>
+    <li>With a paid plan or your own key, the text being translated is sent to the translation service, and isn't stored by us.</li>
+    <li>An account is only your email address, your plan and how much you've used. Delete it yourself any time on the <a href="/account">account page</a>.</li>
+    <li>No analytics, no advertising, no tracking, no selling or sharing of data.</li>
+  </ul>
 
   <h2>What stays on your computer</h2>
   <ul>
     <li><strong>Video pictures and audio.</strong> Reading subtitles from the picture and recognising speech run inside your browser, on your graphics card or processor. Frames and audio are never uploaded.</li>
     <li><strong>Your settings, saved subtitle boxes, translated lines and glossaries.</strong> Stored in the extension's own browser storage. Settings without secrets use Chrome's synced storage, so Chrome may copy them to your other devices if you have Chrome sync on.</li>
-    <li><strong>API keys.</strong> Stored only in this browser's local extension storage, never synced, and only ever sent to the service they belong to.</li>
+    <li><strong>API keys and your sign-in token.</strong> Stored only in this browser's local extension storage, never synced, and only ever sent to the service they belong to.</li>
     <li><strong>Translation with Chrome's built-in translator</strong> (the free option, and the default when no key is set): runs inside Chrome on your computer; the text is not sent anywhere. Its language packs are downloaded by Chrome itself.</li>
   </ul>
 
   <h2>What is sent, and to whom</h2>
   <ul>
-    <li><strong>Text to translate</strong>, only when you use DeepL, Google, Claude or a Translucent plan instead of the built-in translator. The recognised subtitle or speech text, with up to two lines before and after it for context, goes to the translation service you chose: Google Cloud Translation, DeepL, Anthropic (Claude), an Anthropic-compatible gateway you entered, or our hosted service if you subscribe. With Claude, the video's title, channel name and description are sent too, so names and topic-specific words are translated correctly. Each service handles this text under its own privacy policy.</li>
-    <li><strong>Text selected with Screen Translate.</strong> The text under the box you drag goes to the same translation service.</li>
+    <li><strong>Text to translate</strong>, only when you use a paid plan or your own key instead of the built-in translator: the recognised subtitle or speech line, with up to two lines before and after it for context.
+      <ul>
+        <li>With <strong>your own key</strong>, it goes straight from your browser to that service: Google Cloud Translation, DeepL, Anthropic (Claude), or an Anthropic-compatible gateway you entered.</li>
+        <li>With a <strong>Translucent plan</strong>, it goes to our server, which passes it through an enterprise AI gateway to Anthropic's Claude (or to DeepL if Claude is unavailable) and returns the translation. We don't store or log the text.</li>
+      </ul>
+    </li>
+    <li><strong>About the video, with Claude:</strong> the title, channel name, description and the page address (without its query string, apart from a YouTube video id), so names and topic words come out right.</li>
+    <li><strong>Text selected with Screen Translate</strong> goes to the same translation service.</li>
     <li><strong>Model downloads.</strong> The first time a mode is prepared, the speech and subtitle-reading models are downloaded from Hugging Face (huggingface.co), which sees an ordinary download request from your browser.</li>
   </ul>
-  <p>The extension and this website have no analytics, no tracking and no advertising, and we do not sell or share data.</p>
+  <p>Each translation provider processes the text under its own terms and privacy policy. We don't use your text to train models, and the business APIs we use (Anthropic, DeepL) don't train on it by default.</p>
 
-  <h2>Your account (only if you sign in)</h2>
-  <p>If you sign in to use a Translucent plan, our server stores:</p>
+  <h2>Your account and the paid plans</h2>
+  <p>Only if you sign in. Our server, hosted on Google Cloud in the United States, stores:</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>What</th><th>Why</th><th>How long</th></tr></thead>
+      <tbody>
+        <tr><td>Your email address</td><td>To sign you in with a one-time code</td><td>Until you delete your account</td></tr>
+        <tr><td>Plan, subscription status, Stripe customer ID</td><td>To know what you've paid for</td><td>Until you delete your account</td></tr>
+        <tr><td>Usage per billing period (cost, number of requests, characters)</td><td>To enforce your plan's hours and show what's left</td><td>Until you delete your account</td></tr>
+        <tr><td>Sign-in codes and session tokens, stored only as one-way hashes</td><td>To sign you in and keep you signed in</td><td>Codes: deleted a day after they expire (10 minutes). Sessions: 90 days, or until you sign out</td></tr>
+        <tr><td>Rate-limit records (your email or IP address, and a time)</td><td>To stop abuse of sign-in and translation</td><td>Deleted after one day</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Your IP address is seen by our server with every request (that's how the internet works). It is used only for rate limiting as above, and requests are not logged.</p>
   <ul>
-    <li>your email address (to sign you in with a one-time code), your plan and subscription status, and a Stripe customer ID. Stripe handles payment details; we never see card numbers;</li>
-    <li>sign-in codes and session tokens, stored only as one-way hashes;</li>
-    <li>usage totals per billing period (cost, number of requests, characters), used to enforce plan limits;</li>
-    <li>short-lived rate-limit records, to stop abuse of sign-in and translation.</li>
+    <li><strong>Payments</strong> are handled by Stripe. We never see or store your card number. Stripe keeps payment records as the law requires; see <a href="https://stripe.com/privacy">Stripe's privacy policy</a>.</li>
+    <li><strong>Sign-in emails</strong> are sent through Resend and contain only your code. We don't send marketing email.</li>
+    <li><strong>On this website</strong>, your sign-in token is kept in your browser's local storage until you sign out. The site sets no cookies, loads nothing from other companies (fonts included), and has no analytics. Stripe's pages, when you go to checkout or manage your subscription, are Stripe's.</li>
   </ul>
-  <p>Text sent for translation passes through the server to the translation provider and is not stored or logged. Sign-in emails are sent through Resend. The website keeps your session token in your browser's local storage until you sign out. To delete your account, <a href="https://github.com/ElvisOkereke/Auto_Subtitle_Translate_Extension/issues">contact us</a>.</p>
+
+  <h2>Deleting your data</h2>
+  <ul>
+    <li><strong>Your account:</strong> sign in on the <a href="/account">account page</a> and choose Delete account. This deletes your account, usage history, sessions, codes and rate-limit records straight away, and deletes your Stripe customer, which ends any subscription and removes your saved card.</li>
+    <li><strong>Data in the extension:</strong> remove the extension, or clear its data in Chrome. Glossaries and settings can also be cleared in the extension.</li>
+  </ul>
+
+  <h2>Your rights</h2>
+  <p>Wherever you live, you can ask what we hold about you, have it corrected, get a copy, or have it deleted (most of which you can do yourself, above). If you're in the European Economic Area or the UK, we process account data to provide the service you signed up for (a contract) and rate-limit records to keep it secure (a legitimate interest), and you can complain to your data protection authority. To make a request, use the contact below; we'll answer within 30 days.</p>
+
+  <h2>Chrome Web Store user data</h2>
+  <p>Translucent's use of information it receives complies with the Chrome Web Store User Data Policy, including the Limited Use requirements. Data is used only to provide and improve the extension's single purpose, translating the video you're watching, and is never sold, used for advertising, or used to determine creditworthiness.</p>
 
   <h2>Permissions the extension asks for</h2>
   <div class="table-scroll">
@@ -58,7 +96,7 @@
       <tbody>
         <tr><td>Read and change data on websites</td><td>To find the video on the page, read subtitles from its picture, and show translations on it</td></tr>
         <tr><td>Tab capture</td><td>Audio mode listens to the tab's sound to recognise speech, on your computer</td></tr>
-        <tr><td>Offscreen document</td><td>Runs speech recognition in the background while you watch</td></tr>
+        <tr><td>Offscreen document</td><td>Runs speech recognition and the built-in translator in the background while you watch</td></tr>
         <tr><td>Scripting</td><td>Adds the extension to tabs that were open before it was installed</td></tr>
         <tr><td>Storage</td><td>Keeps your settings, keys and translated lines</td></tr>
       </tbody>
@@ -66,10 +104,10 @@
   </div>
 
   <h2>Children</h2>
-  <p>Translucent is not directed at children under 13.</p>
+  <p>Translucent is not directed at children under 13, and we don't knowingly collect their data.</p>
 
-  <h2>Changes</h2>
-  <p>If this policy changes, the new version will be published here with a new effective date.</p>
+  <h2>Changes and contact</h2>
+  <p>If this policy changes, the new version will be published here with a new effective date; subscribers will be told by email about changes that affect them. Questions or requests: use the developer contact email on Translucent's Chrome Web Store page, or <a href="https://github.com/ElvisOkereke/Auto_Subtitle_Translate_Extension/issues">open an issue</a> for anything that isn't private.</p>
 </main>
 
 <footer class="site-footer">

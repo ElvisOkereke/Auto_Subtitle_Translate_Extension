@@ -15,8 +15,9 @@ const liveSub = (id: string, customer: string, price: string, status: string, pe
 };
 
 function setup() {
-  const created: { checkout: any[]; portal: any[] } = { checkout: [], portal: [] };
+  const created: { checkout: any[]; portal: any[]; deletedCustomers: string[] } = { checkout: [], portal: [], deletedCustomers: [] };
   const stripe = {
+    customers: { del: async (id: string) => (created.deletedCustomers.push(id), { id, deleted: true }) },
     subscriptions: { retrieve: async (id: string) => subs[id] },
     checkout: { sessions: { create: async (p: any) => (created.checkout.push(p), { url: 'https://checkout.stripe.test/c/session_1' }) } },
     billingPortal: { sessions: { create: async (p: any) => (created.portal.push(p), { url: 'https://billing.stripe.test/p/session_1' }) } },
@@ -152,6 +153,39 @@ describe('billing', () => {
     await app.request('/v1/billing/portal', { method: 'POST', headers: auth });
     expect(created.portal[0]).toMatchObject({ customer: 'cus_9', configuration: 'bpc_123' });
     expect(loadConfig({ STRIPE_PORTAL_CONFIGURATION: 'bpc_9' }).stripe.portalConfiguration).toBe('bpc_9');
+  });
+
+  it('deleting an account removes it here and its Stripe customer (which ends the subscription and forgets the card)', async () => {
+    const { app, auth, deps, account, created } = setup();
+    deps.repo.setPlan(account.id, 'premium', 'active', 'cus_del');
+    deps.repo.addUsage(account.id, '2026-12', { costUsd: 2, claudeRequests: 3, fastChars: 0 });
+    const res = await app.request('/v1/account/delete', { method: 'POST', headers: auth });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+    expect(created.deletedCustomers).toEqual(['cus_del']);
+    expect(deps.repo.accountById(account.id)).toBeNull();
+    expect((await app.request('/v1/me', { headers: auth })).status).toBe(401); // the session went with it
+  });
+
+  it('if Stripe refuses, nothing is deleted (so the subscription is never left running for a deleted account)', async () => {
+    const { app, auth, deps, account } = setup();
+    (deps.stripe as any).customers.del = async () => {
+      throw new Error('stripe down');
+    };
+    deps.repo.setPlan(account.id, 'premium', 'active', 'cus_keep');
+    const errors = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const res = await app.request('/v1/account/delete', { method: 'POST', headers: auth });
+    errors.mockRestore();
+    expect(res.status).toBe(502);
+    expect((await res.json()).error).toBe('delete_failed');
+    expect(deps.repo.accountById(account.id)).not.toBeNull();
+  });
+
+  it('an account that never paid is deleted without calling Stripe', async () => {
+    const { app, auth, deps, account, created } = setup();
+    expect((await app.request('/v1/account/delete', { method: 'POST', headers: auth })).status).toBe(200);
+    expect(created.deletedCustomers).toEqual([]);
+    expect(deps.repo.accountById(account.id)).toBeNull();
   });
 
   it('admin endpoint requires the admin token and sets the plan', async () => {

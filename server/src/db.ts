@@ -237,4 +237,38 @@ export class Repo {
     const row: any = this.db.prepare('SELECT COUNT(*) AS n FROM rate_events WHERE key = ? AND at >= ?').get(key, since);
     return Number(row.n);
   }
+
+  /**
+   * Deletes what is only needed for a while (the privacy policy promises it):
+   * rate-limit records (they hold emails and IP addresses; the longest check
+   * looks back an hour) after a day, login codes a day after they expire,
+   * sessions past their 90 days, Stripe event ids after 30 days (Stripe retries
+   * a webhook for up to 3 days).
+   */
+  prune(now = Date.now()): void {
+    const day = 24 * 3600_000;
+    this.transaction(() => {
+      this.db.prepare('DELETE FROM rate_events WHERE at < ?').run(now - day);
+      this.db.prepare('DELETE FROM login_codes WHERE expires_at < ?').run(now - day);
+      this.db.prepare('DELETE FROM sessions WHERE created_at < ?').run(now - 90 * day);
+      this.db.prepare('DELETE FROM stripe_events WHERE at < ?').run(now - 30 * day);
+    });
+  }
+
+  /** Deletes an account and everything stored about it (its email in codes and rate-limit records too). */
+  deleteAccount(id: number): void {
+    const account = this.accountById(id);
+    if (!account) return;
+    const email = account.email;
+    const pairPrefix = `failpair:${email}|`;
+    this.transaction(() => {
+      this.db.prepare('DELETE FROM sessions WHERE account_id = ?').run(id);
+      this.db.prepare('DELETE FROM usage WHERE account_id = ?').run(id);
+      this.db.prepare('DELETE FROM login_codes WHERE email = ?').run(email);
+      this.db
+        .prepare('DELETE FROM rate_events WHERE key = ? OR key = ? OR substr(key, 1, ?) = ?')
+        .run(`code:${email}`, `failemail:${email}`, pairPrefix.length, pairPrefix);
+      this.db.prepare('DELETE FROM accounts WHERE id = ?').run(id);
+    });
+  }
 }

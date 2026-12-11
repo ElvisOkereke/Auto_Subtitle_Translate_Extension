@@ -67,6 +67,16 @@
       <button class="button" type="button" id="manage">Manage subscription</button>
     </div>
     <p class="hint" id="extensionHint">In the extension, sign in with the same email under Settings, then choose "My subscription".</p>
+    <div class="danger-zone">
+      <button class="button quiet-danger" type="button" id="deleteStart">Delete account</button>
+      <div id="deleteConfirm" class="hidden">
+        <p id="deleteWarning">This deletes your account and usage history. Any subscription ends now, without a refund for the rest of the period, and your saved card is removed.</p>
+        <div class="actions spaced">
+          <button class="button danger" type="button" id="deleteYes">Delete my account</button>
+          <button class="button" type="button" id="deleteNo">Keep my account</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <p class="status" id="status" role="status" aria-live="polite"></p>
