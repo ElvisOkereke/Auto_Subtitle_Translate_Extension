@@ -2,7 +2,7 @@
 // spec's "Opus-class" / "free-tier upgrade" thresholds, and plan options.
 import { costUsd } from '../../../src/translation/costs';
 import type { RunFile } from './rungs';
-import { deeplUsd, opusListStyleUsd, perHour } from './pricing';
+import { TYPICAL_LINES, deeplUsd, opusListStyleUsd, perHour } from './pricing';
 
 export interface Row {
   rung: string;
@@ -38,6 +38,19 @@ export function rungCost(run: RunFile): RungCost {
     out.opusListStyle = perHour(list.perLine, list.perTopic);
   }
   return out;
+}
+
+/** $/typical hour of each video's lines (topic summaries left out): the cheapest and dearest video. Null without per-video usage. */
+export function perVideoSpread(run: RunFile): { min: number; max: number; minVideo: string; maxVideo: string } | null {
+  const paid = run.usage.filter(u => u.kind !== 'topic');
+  if (!paid.length || paid.some(u => !u.video)) return null;
+  const cost = new Map<string, number>();
+  for (const u of paid) cost.set(u.video!, (cost.get(u.video!) ?? 0) + costUsd(u.usage));
+  const perHourOf = [...cost].map(([video, usd]) => ({ video, usd: (usd / Math.max(1, run.lines.filter(l => l.video === video).length)) * TYPICAL_LINES }));
+  perHourOf.sort((a, b) => a.usd - b.usd);
+  const lo = perHourOf[0];
+  const hi = perHourOf[perHourOf.length - 1];
+  return { min: lo.usd, max: hi.usd, minVideo: lo.video, maxVideo: hi.video };
 }
 
 export type Badge = 'opus-class' | 'free-upgrade';

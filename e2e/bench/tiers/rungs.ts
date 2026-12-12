@@ -90,7 +90,7 @@ export interface RunFile {
   started: string;
   finished: string;
   lines: RunLine[];
-  usage: { kind: UsageKind; model: string; usage: Usage; ms: number }[];
+  usage: { kind: UsageKind; model: string; usage: Usage; ms: number; /** the video being replayed when the request was made */ video?: string }[];
   deeplChars: number;
   unavailable: { lang: string; reason: string }[];
   error?: string;

@@ -9,7 +9,7 @@ import path from 'node:path';
 import { TIERS_DIR } from './tier-ladder';
 import { loadRuns, type JudgeFile } from './tier-judge';
 import { aggregate, type Verdict } from './tiers/judgeCore';
-import { classify, planOptions, rungCost, type Row } from './tiers/reportCore';
+import { classify, perVideoSpread, planOptions, rungCost, type Row } from './tiers/reportCore';
 import { RUNGS, FEEDS, type Feed, type RunFile } from './tiers/rungs';
 import { ROOT } from './tiers/workload';
 
@@ -102,7 +102,9 @@ function tables(data: FeedData[]): string {
     if (unavailable.length) out.push('', `Not measured: ${unavailable.join('; ')}.`);
     if (partial.length) out.push('', `Languages missing (left out of that rung's score): ${partial.join('; ')}.`);
     if (incomplete.length) out.push('', `**Incomplete runs:** ${incomplete.join(', ')}.`);
-    out.push('', `Ungraded lines (judge reply unusable twice): ${d.judge.ungraded.length}.`, '');
+    if (d.judge.complete === false) out.push('', `**Judge incomplete (stopped at the spend cap):** its scores cover only the lines it graded.`);
+    const ungradedByRung = d.rows.filter(r => d.judge.summary[r.rung].ungraded).map(r => `${r.rung} ${d.judge.summary[r.rung].ungraded}`);
+    out.push('', `Ungraded lines (judge reply unusable twice, or never sent): ${d.judge.ungraded.length}${ungradedByRung.length ? ` (per rung: ${ungradedByRung.join(', ')})` : ''}.`, '');
   }
 
   if (ra) {
@@ -125,6 +127,18 @@ function tables(data: FeedData[]): string {
     out.push('## Plan options (read-ahead cost)', '', '| rung | typical hours for $9.99 (budget $8) | for $19.99 (budget $16.50) | price for 5.2 h (today\'s Standard hours) | price for 20 h |', '|---|---|---|---|---|');
     for (const p of planOptions(ra.rows)) out.push(`| ${p.rung} | ${f2(p.sameFor999)} | ${f2(p.sameFor1999)} | $${p.priceFor52h.toFixed(2)} | $${p.priceFor20h.toFixed(2)} |`);
     out.push('');
+  }
+
+  // A second, unjudged read-ahead run of the recommended engines (tier-ladder --tag spread): cost per video and run to run.
+  const spread = loadRuns(path.join(base, 'spread', 'readahead'));
+  if (ra && spread.length) {
+    out.push('## Cost spread (second read-ahead run, `--tag spread`)', '', '| rung | $/typical h, judged run | $/typical h, second run | cheapest video | dearest video |', '|---|---|---|---|---|');
+    for (const run of spread.sort((a, b) => order(a.rung) - order(b.rung))) {
+      const first = ra.rows.find(r => r.rung === run.rung);
+      const s = perVideoSpread(run);
+      out.push(`| ${run.rung} | ${first ? money(first.typical) : '–'} | ${money(rungCost(run).typical)} | ${s ? `${money(s.min)} (${s.minVideo})` : '–'} | ${s ? `${money(s.max)} (${s.maxVideo})` : '–'} |`);
+    }
+    out.push('', 'Per video: that video\'s lines priced per 400 lines (topic summaries left out). Busy streams cost about 1.45× the typical figure.', '');
   }
 
   for (const d of data) {

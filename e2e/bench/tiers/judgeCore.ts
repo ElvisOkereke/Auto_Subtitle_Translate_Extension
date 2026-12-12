@@ -125,6 +125,11 @@ export function parseJudge(text: string, items: JudgeItem[]): Map<string, Map<st
   return out;
 }
 
+/** Lines left without a verdict: those whose request failed twice, plus every batch never sent (spend cap). */
+export function ungradedKeys(batches: JudgeItem[][], sent: Set<number>, failed: string[]): string[] {
+  return [...new Set([...failed, ...batches.flatMap((b, i) => (sent.has(i) ? [] : b.map(it => it.key)))])];
+}
+
 export interface RungScore {
   quality: number;
   contextErrPer100: number;

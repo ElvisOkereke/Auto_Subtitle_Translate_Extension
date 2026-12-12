@@ -3,7 +3,7 @@
 // Saves translations + per-model usage for the judge (tier-judge.ts) and the
 // report (tier-report.ts). Spec: docs/superpowers/specs/2026-12-11-tier-ladder-benchmark-design.md
 //
-//   npx tsx e2e/bench/tier-ladder.ts --rung <id|all-node|all> --feed <readahead|live|both> [--only id1,id2] [--speed 4] [--dry] [--force]
+//   npx tsx e2e/bench/tier-ladder.ts --rung <id|all-node|all> --feed <readahead|live|both> [--only id1,id2] [--speed 4] [--dry] [--force] [--tag name]
 // Output: e2e/.perf/tiers/<feed>/<rung>.json; spend in e2e/.perf/tiers/ledger.json (stops at $60).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -87,16 +87,16 @@ export function newRun(rung: string, feed: Feed): RunFile {
   return { rung, feed, complete: false, started: new Date().toISOString(), finished: '', lines: [], usage: [], deeplChars: 0, unavailable: [] };
 }
 
-export function usageLogger(run: RunFile, ctx: RunContext): OnUsage {
+export function usageLogger(run: RunFile, ctx: RunContext, videoOf: () => string | undefined = () => undefined): OnUsage {
   return (u, kind, ms) => {
-    run.usage.push({ kind, model: u.model, usage: u, ms });
+    run.usage.push({ kind, model: u.model, usage: u, ms, video: videoOf() });
     ctx.ledger.add(`${run.rung}:${run.feed}`, costUsd(u));
   };
 }
 
-export function saveRun(run: RunFile, dry: boolean): string {
+export function saveRun(run: RunFile, dry: boolean, tag = ''): string {
   run.finished = new Date().toISOString();
-  const dir = path.join(TIERS_DIR, dry ? 'dry' : '', run.feed);
+  const dir = path.join(TIERS_DIR, dry ? 'dry' : '', tag, run.feed);
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, runFileName(run.rung));
   fs.writeFileSync(file, JSON.stringify(run, null, 1));
@@ -176,7 +176,8 @@ function memoryArea() {
 
 async function runService(spec: RungSpec, feed: Feed, videos: Video[], ctx: RunContext): Promise<RunFile> {
   const run = newRun(spec.id, feed);
-  const engine = engineFor(spec, ctx, usageLogger(run, ctx));
+  let current: string | undefined;
+  const engine = engineFor(spec, ctx, usageLogger(run, ctx, () => current));
   const deps: TranslationServiceDeps = {
     settings: async () => ({ ...DEFAULT_SETTINGS, translationEngineMode: 'best', claudeModel: spec.model!, claudeAccess: 'key', targetLanguage: 'en' }),
     secrets: async () => ({ deeplApiKey: '', googleTranslateApiKey: '', anthropicApiKey: 'bench', claudeGatewayToken: '', accountToken: '' }),
@@ -192,6 +193,7 @@ async function runService(spec: RungSpec, feed: Feed, videos: Video[], ctx: RunC
   };
   const service = new TranslationService(deps);
   for (const v of videos) {
+    current = v.id;
     void service.prepare(v.context, v.lang); // as subtitle mode does: topic summary at once
     const r = await replay(v, feed, ctx.speed, ctx.ledger, async p => {
       const res = await service.translateLine({ tier: 'best', text: v.lines[p.i].text, sourceLang: v.lang, previousLines: p.previous, nextLines: p.next, priority: p.priority, video: v.context, noFallback: true });
@@ -257,6 +259,8 @@ async function main() {
   const speed = Number(arg('speed', '4'));
   const only = arg('only', '').split(',').filter(Boolean);
   const which = arg('rung', 'all-node');
+  // --tag spread: a second run kept apart from the judged runs (e.g. for cost spread and run-to-run variation).
+  const tag = arg('tag', '');
   const feeds: Feed[] = arg('feed', 'both') === 'both' ? FEEDS : [arg('feed', 'readahead') as Feed];
   const rungs = which === 'all' ? RUNGS : which === 'all-node' ? RUNGS.filter(r => r.kind !== 'browser') : RUNGS.filter(r => which.split(',').includes(r.id));
   if (!rungs.length) throw new Error(`unknown rung ${which}; ids: ${RUNGS.map(r => r.id).join(', ')}`);
@@ -267,7 +271,7 @@ async function main() {
   try {
     for (const feed of feeds) {
       for (const spec of rungs) {
-        const target = path.join(TIERS_DIR, dry ? 'dry' : '', feed, runFileName(spec.id));
+        const target = path.join(TIERS_DIR, dry ? 'dry' : '', tag, feed, runFileName(spec.id));
         if (!args.includes('--force') && !only.length && fs.existsSync(target) && isDone(JSON.parse(fs.readFileSync(target, 'utf8')))) {
           console.log(`${spec.id} [${feed}]: already complete (use --force to redo)`);
           continue;
@@ -280,7 +284,7 @@ async function main() {
           browser ??= await (await import('./tiers/browserRungs')).openBrowserRunner(dry);
           run = await browser.run(spec, feed, videos, ctx);
         }
-        const file = saveRun(run, dry);
+        const file = saveRun(run, dry, tag);
         const got = run.lines.filter(l => l.translation).length;
         console.log(`  → ${path.relative(ROOT, file)}: ${got}/${run.lines.length} translated${run.complete ? '' : ' (INCOMPLETE)'}; total spent $${ctx.ledger.total.toFixed(2)}`);
         if (!run.complete && run.error === 'spend cap reached') process.exit(2);

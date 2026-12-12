@@ -9,7 +9,7 @@ import path from 'node:path';
 import { costUsd } from '../../src/translation/costs';
 import type { ClaudeModel, VideoContext } from '../../src/translation/types';
 import { TIERS_DIR, makeContext } from './tier-ladder';
-import { aggregate, buildJudgeMessages, candidatesFor, parseJudge, type Candidate, type JudgeItem, type Verdict } from './tiers/judgeCore';
+import { aggregate, buildJudgeMessages, candidatesFor, parseJudge, ungradedKeys, type Candidate, type JudgeItem, type Verdict } from './tiers/judgeCore';
 import type { Feed, RunFile } from './tiers/rungs';
 import { lineKey, workload } from './tiers/workload';
 import { SpendCapError } from './tiers/ledger';
@@ -31,6 +31,8 @@ export interface JudgeFile {
   items: { key: string; candidates: Candidate[] }[];
   verdicts: Record<string, Record<string, Verdict>>;
   ungraded: string[];
+  /** false when the judge stopped early (spend cap): the report flags it. */
+  complete?: boolean;
   summary: ReturnType<typeof aggregate>;
 }
 
@@ -124,10 +126,13 @@ async function main() {
         },
       }
     : ctx.raw(model, 'high');
-  const ungraded: string[] = [];
-  const save = () => {
+  const failed: string[] = [];
+  const sent = new Set<number>();
+  let ungraded: string[] = [];
+  const save = (complete = false) => {
     const summary = aggregate(verdicts, candidates, runs);
-    const data: JudgeFile = { feed, model, seed, sample, started: prev?.started ?? new Date().toISOString(), items: items.map(it => ({ key: it.key, candidates: it.candidates })), verdicts: Object.fromEntries([...verdicts].map(([k, m]) => [k, Object.fromEntries(m)])), ungraded, summary };
+    ungraded = ungradedKeys(batches, sent, failed);
+    const data: JudgeFile = { feed, model, seed, sample, complete, started: prev?.started ?? new Date().toISOString(), items: items.map(it => ({ key: it.key, candidates: it.candidates })), verdicts: Object.fromEntries([...verdicts].map(([k, m]) => [k, Object.fromEntries(m)])), ungraded, summary };
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(file, JSON.stringify(data, null, 1));
     return summary;
@@ -138,7 +143,8 @@ async function main() {
   let capped = false;
   const worker = async () => {
     while (next < batches.length && !capped) {
-      const batch = batches[next++];
+      const index = next++;
+      const batch = batches[index];
       const video = lineInfo.get(batch[0].key)!.video;
       let parsed: Map<string, Map<string, Verdict>> | null = null;
       for (let attempt = 0; attempt < 2 && !parsed; attempt++) {
@@ -159,8 +165,9 @@ async function main() {
           console.warn(`  judge request failed: ${e instanceof Error ? e.message : e}`);
         }
       }
+      sent.add(index);
       if (parsed) for (const [k, m] of parsed) verdicts.set(k, m);
-      else ungraded.push(...batch.map(b => b.key));
+      else failed.push(...batch.map(b => b.key));
       done++;
       if (done % 5 === 0 || done === batches.length) {
         save();
@@ -169,8 +176,8 @@ async function main() {
     }
   };
   await Promise.all(Array.from({ length: 4 }, worker));
-  const summary = save();
-  if (capped) console.warn('SPEND CAP REACHED: judge stopped early');
+  const summary = save(!capped);
+  if (capped) console.warn('SPEND CAP REACHED: judge stopped early (unsent lines count as ungraded)');
   console.log(`ungraded lines: ${ungraded.length}`);
   for (const [rung, s] of Object.entries(summary).sort((a, b) => b[1].quality - a[1].quality)) {
     console.log(`  ${rung.padEnd(22)} quality ${s.quality.toFixed(3)}  ctx-err/100 ${s.contextErrPer100.toFixed(1).padStart(5)}  graded ${s.graded} untranslated ${s.untranslated} ungraded ${s.ungraded}`);

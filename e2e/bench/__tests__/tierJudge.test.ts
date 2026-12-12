@@ -1,5 +1,5 @@
 import type { RunFile } from '../tiers/rungs';
-import { aggregate, buildJudgeMessages, candidatesFor, parseJudge, type JudgeItem, type Verdict } from '../tiers/judgeCore';
+import { aggregate, buildJudgeMessages, candidatesFor, parseJudge, ungradedKeys, type JudgeItem, type Verdict } from '../tiers/judgeCore';
 
 const KEY = 'v#s1#0';
 const run = (rung: string, ...translations: (string | null)[]): RunFile => ({
@@ -68,6 +68,11 @@ test('aggregate counts lines without a verdict as ungraded, not as scores', () =
   const s = aggregate(new Map(), new Map([['v#s1#0', [{ label: 'A', text: 'x0', rungs: ['a'] }]]]), [run('a', 'x0')]).a;
   expect(s.ungraded).toBe(1);
   expect(s.graded).toBe(0);
+});
+
+test('lines the judge never sent (spend cap) count as ungraded, with failed ones', () => {
+  const b = (keys: string[]) => keys.map(k => ({ ...item(['A']), key: k }));
+  expect(ungradedKeys([b(['k1', 'k2']), b(['k3']), b(['k4'])], new Set([0]), ['k3']).sort()).toEqual(['k3', 'k4']);
 });
 
 test('judge prompt lists labelled candidates and marks page text as data', () => {

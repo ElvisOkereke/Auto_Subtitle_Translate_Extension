@@ -1,5 +1,5 @@
 import type { RunFile } from '../tiers/rungs';
-import { classify, planOptions, priceFor, rungCost, type Row } from '../tiers/reportCore';
+import { classify, perVideoSpread, planOptions, priceFor, rungCost, type Row } from '../tiers/reportCore';
 
 const row = (rung: string, quality: number, ctx: number, cost: { typical: number; busy?: number } = { typical: 1 }, byLang: Row['byLang'] = {}): Row => ({
   rung,
@@ -33,6 +33,34 @@ test('plan hours from budget', () => {
 test('price for 5.2 typical hours covers cost, fixed share and Stripe, rounded up to .99', () => {
   expect(priceFor(5.2, 1.54)).toBe(8.99); // (8.008 + 0.40 + 0.30) / 0.971 = 8.97
   expect(priceFor(5.2, 0.1)).toBe(1.99); // (0.52 + 0.70) / 0.971 = 1.26
+});
+
+test('per-video cost spread: cheapest and dearest video, per typical hour of lines', () => {
+  const line = (video: string, i: number) => ({ key: `${video}#p#${i}`, video, lang: 'ko', source: 's', previous: [], next: [], translation: 't', ms: 1, lateBy: 0 });
+  const out = (outputTokens: number) => ({ model: 'claude-opus-5-5', inputTokens: 0, outputTokens, cacheReadTokens: 0, cacheWriteTokens: 0 });
+  const run: RunFile = {
+    rung: 'opus',
+    feed: 'readahead',
+    complete: true,
+    started: '',
+    finished: '',
+    deeplChars: 0,
+    unavailable: [],
+    lines: [line('a', 0), line('a', 1), line('b', 0)],
+    usage: [
+      { kind: 'batch', model: 'claude-opus-5-5', usage: out(1000), ms: 1, video: 'a' }, // $0.02 over 2 lines
+      { kind: 'batch', model: 'claude-opus-5-5', usage: out(1000), ms: 1, video: 'b' }, // $0.02 over 1 line
+    ],
+  };
+  const s = perVideoSpread(run)!;
+  expect(s.min).toBeCloseTo(0.01 * 400);
+  expect(s.max).toBeCloseTo(0.02 * 400);
+  expect(s.maxVideo).toBe('b');
+});
+
+test('per-video spread is null when usage has no video attribution', () => {
+  const run = { rung: 'x', feed: 'readahead', complete: true, started: '', finished: '', deeplChars: 0, unavailable: [], lines: [], usage: [] } as RunFile;
+  expect(perVideoSpread(run)).toBeNull();
 });
 
 test('rungCost splits per-line and per-topic cost and scales to hours', () => {
