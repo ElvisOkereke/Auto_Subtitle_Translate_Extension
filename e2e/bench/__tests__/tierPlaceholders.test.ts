@@ -18,6 +18,13 @@ test('mangled placeholder variants are restored', () => {
   expect(protect('뽀삐', g).restore('⟦ 0 ⟧ is strong')).toBe('Poppy is strong');
 });
 
+test('a restored term never runs into the neighbouring word', () => {
+  const dragon = [{ source: '용', target: 'dragon' }];
+  expect(protect('2용', dragon).restore('ate 2⟦0⟧ already')).toBe('ate 2 dragon already');
+  expect(protect('용', dragon).restore('the⟦0⟧is up')).toBe('the dragon is up');
+  expect(protect('용', dragon).restore('(⟦0⟧), ok')).toBe('(dragon), ok');
+});
+
 test('a lost or unknown placeholder leaves no junk', () => {
   expect(protect('뽀삐 탑', g).restore('⟦0⟧ goes ⟦7⟧')).toBe('Poppy goes');
 });

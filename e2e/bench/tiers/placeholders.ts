@@ -24,7 +24,14 @@ export function protect(text: string, glossary: GlossaryEntry[]): { text: string
   const restore = (translated: string) =>
     used.length
       ? translated
-          .replace(PLACEHOLDER, (_m, a, b, c) => used[Number(a ?? b ?? c)]?.target ?? '')
+          .replace(PLACEHOLDER, (m, a, b, c, at: number, all: string) => {
+            const target = used[Number(a ?? b ?? c)]?.target;
+            if (!target) return '';
+            // Translators often glue the placeholder to the next or previous word ("2⟦0⟧"): keep words apart.
+            const before = /[\p{L}\p{N}]/u.test(all[at - 1] ?? '') ? ' ' : '';
+            const after = /[\p{L}\p{N}]/u.test(all[at + m.length] ?? '') ? ' ' : '';
+            return `${before}${target}${after}`;
+          })
           .replace(/\s{2,}/g, ' ')
           .trim()
       : translated;
