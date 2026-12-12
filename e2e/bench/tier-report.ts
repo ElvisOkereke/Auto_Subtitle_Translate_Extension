@@ -204,30 +204,36 @@ function chart(data: FeedData[]): string {
   parts.push(`<line class="g" x1="${m.l + freeBand}" x2="${m.l + freeBand}" y1="${m.t}" y2="${m.t + ph}" stroke-dasharray="3 3"/>`);
   parts.push(`<text class="m" x="${m.l + pw / 2}" y="${H - 14}" text-anchor="middle">$ per typical hour of video (400 lines, log scale)</text>`);
   parts.push(`<text class="m" transform="translate(16 ${m.t + ph / 2}) rotate(-90)" text-anchor="middle">quality (judge, 0–1)</text>`);
-  // Labels: to the right of the dot, moved down/up in 12 px steps until they don't overlap another label.
-  const placed: { x: number; y: number; w: number }[] = [];
-  const place = (lx: number, ly: number, w: number) => {
-    for (const dy of [0, 12, -12, 24, -24, 36, -36, 48, -48]) {
-      const cand = { x: lx, y: ly + dy, w };
-      if (!placed.some(p => Math.abs(p.y - cand.y) < 12 && cand.x < p.x + p.w && p.x < cand.x + cand.w)) {
-        placed.push(cand);
-        return cand.y;
-      }
-    }
-    placed.push({ x: lx, y: ly, w });
-    return ly;
-  };
+  // Dots first (live rings under read-ahead dots), then labels for read-ahead dots: right or left of the
+  // dot, else moved up/down with a leader line, never over another label or dot.
+  const dots: { cx: number; cy: number }[] = [];
   for (const d of [...data].reverse()) {
     for (const r of d.rows) {
       const cx = x(r.typical);
       const cy = y(r.quality);
+      dots.push({ cx, cy });
       const tip = `${r.rung} (${d.feed}): quality ${r.quality.toFixed(2)}, ${r.contextErrPer100.toFixed(1)} context errors/100, ${money(r.typical)}/typical h`;
       parts.push(`<g class="g${group(r.rung)}"><title>${esc(tip)}</title><circle class="${d.feed === 'readahead' ? 'dot' : 'ring'}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${d.feed === 'readahead' ? 6 : 5}"/></g>`);
-      if (d.feed === 'readahead') {
-        const ly = place(cx + 9, cy + 4, r.rung.length * 6.2);
-        parts.push(`<text class="lbl" x="${(cx + 9).toFixed(1)}" y="${ly.toFixed(1)}">${esc(r.rung)}</text>`);
-      }
     }
+  }
+  type Box = { x: number; y: number; w: number; h: number };
+  const hit = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const boxes: Box[] = dots.map(p => ({ x: p.cx - 7, y: p.cy - 7, w: 14, h: 14 }));
+  const ra = data.find(d => d.feed === 'readahead');
+  for (const r of ra?.rows ?? []) {
+    const cx = x(r.typical);
+    const cy = y(r.quality);
+    const w = r.rung.length * 6.2;
+    const options: { x: number; y: number; anchor: 'start' | 'end' }[] = [];
+    for (const dy of [0, -16, 16, -30, 30, -44, 44]) options.push({ x: cx + 10, y: cy + dy, anchor: 'start' }, { x: cx - 10, y: cy + dy, anchor: 'end' });
+    const fits = (o: (typeof options)[number]) => {
+      const box = { x: o.anchor === 'start' ? o.x : o.x - w, y: o.y - 8, w, h: 14 };
+      return box.x > m.l && box.x + box.w < W - m.r && !boxes.some(b => hit(b, box)) ? box : null;
+    };
+    const pick = options.find(o => fits(o)) ?? options[0];
+    boxes.push(fits(pick) ?? { x: pick.x, y: pick.y - 8, w, h: 14 });
+    if (pick.y !== cy) parts.push(`<line class="g" style="stroke:var(--muted)" x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${pick.x.toFixed(1)}" y2="${(pick.y - 3).toFixed(1)}"/>`);
+    parts.push(`<text class="lbl" x="${pick.x.toFixed(1)}" y="${(pick.y + 4).toFixed(1)}" text-anchor="${pick.anchor}">${esc(r.rung)}</text>`);
   }
   parts.push('</svg>');
   return parts.join('\n');

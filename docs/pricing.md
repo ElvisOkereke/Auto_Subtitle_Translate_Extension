@@ -1,5 +1,11 @@
 # Pricing analysis — hosted translation subscription
 
+> **Update 2026-12-12:** [tier-benchmark.md](tier-benchmark.md) compares every
+> engine on quality and cost (Haiku 0.74 at $0.04, Sonnet 0.90 at $0.54, Opus
+> 0.95 at $1.26 per typical hour at current API prices). It also finds that
+> `hoursFor()` still uses the older $1.54/hour basis, so the plans show fewer
+> hours than they buy.
+>
 > **Update 2026-11-21:** re-measured in [cost-analysis.md](cost-analysis.md)
 > (token counts, your own prices in `docs/cost-calculator.html`). Fixing prompt
 > caching and batching read-ahead lines cut Claude Opus from ~$3.79 to
