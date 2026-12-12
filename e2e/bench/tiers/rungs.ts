@@ -94,6 +94,11 @@ export interface RunFile {
   deeplChars: number;
   unavailable: { lang: string; reason: string }[];
   error?: string;
+  /** Requests that threw (rate limits, timeouts): a run with errors is redone, not judged as untranslated. */
+  errors?: number;
 }
 
 export const runFileName = (rung: string) => `${rung.replace(/[/→]/g, '_')}.json`;
+
+/** Finished and free of request errors: safe to skip on a re-run. */
+export const isDone = (run: RunFile) => run.complete && !run.errors;

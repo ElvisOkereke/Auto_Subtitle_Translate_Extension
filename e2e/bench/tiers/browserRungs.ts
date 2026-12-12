@@ -106,6 +106,7 @@ export async function openBrowserRunner(dry: boolean): Promise<{ run(spec: RungS
           return prot.restore(await tr.translate(prot.text, v.lang));
         });
         run.lines.push(...r.lines);
+        run.errors = (run.errors ?? 0) + r.errors;
         console.log(`  ${v.id} ${v.part} (${v.lang}): ${r.lines.filter(l => l.translation).length}/${v.lines.length}`);
         if (r.capped) return { ...run, error: 'spend cap reached' };
       }

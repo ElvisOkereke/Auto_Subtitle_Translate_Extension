@@ -15,7 +15,7 @@ import { costUsd } from '../../src/translation/costs';
 import { DEFAULT_SETTINGS } from '../../src/settings';
 import type { ClaudeModel, Usage } from '../../src/translation/types';
 import { ROOT, claudeAuth, lineKey, readEnv, workload, type Video } from './tiers/workload';
-import { RUNGS, FEEDS, BATCH, feedPlan, runFileName, type Feed, type RunFile, type RunLine, type RungSpec } from './tiers/rungs';
+import { RUNGS, FEEDS, BATCH, feedPlan, isDone, runFileName, type Feed, type RunFile, type RunLine, type RungSpec } from './tiers/rungs';
 import { RawClaude, compactEngine, fixOnly, loggingEngine, withTopicFrom, type ClaudeLike, type OnUsage, type RawLike } from './tiers/engines';
 import { Ledger, SpendCapError } from './tiers/ledger';
 import { deeplUsd } from './tiers/pricing';
@@ -110,13 +110,14 @@ export async function replay(
   speed: number,
   ledger: Ledger,
   translate: (p: ReturnType<typeof feedPlan>[number]) => Promise<string | null>
-): Promise<{ lines: RunLine[]; capped: boolean }> {
+): Promise<{ lines: RunLine[]; capped: boolean; errors: number }> {
   const t0 = v.lines[0].start;
   const startedAt = Date.now();
   const sim = () => t0 + ((Date.now() - startedAt) / 1000) * speed;
   const out: RunLine[] = [];
   const pending: Promise<void>[] = [];
   let capped = false;
+  let errors = 0;
   for (const p of feedPlan(v, feed)) {
     if (Number.isFinite(speed)) {
       const wait = ((p.sendAt - sim()) / speed) * 1000;
@@ -136,6 +137,7 @@ export async function replay(
     pending.push(
       translate(p)
         .catch(e => {
+          errors++;
           console.warn(`  ${record.key}: ${e instanceof Error ? e.message : e}`);
           return null;
         })
@@ -148,7 +150,7 @@ export async function replay(
     );
   }
   await Promise.all(pending);
-  return { lines: out, capped };
+  return { lines: out, capped, errors };
 }
 
 // ---- service rungs (Claude through the product TranslationService) ---------------
@@ -193,6 +195,7 @@ async function runService(spec: RungSpec, feed: Feed, videos: Video[], ctx: RunC
       return res.success && res.quality === 'better' ? res.translatedText ?? null : null;
     });
     run.lines.push(...r.lines);
+    run.errors = (run.errors ?? 0) + r.errors;
     console.log(`  ${v.id} ${v.part} (${v.lang}): ${r.lines.filter(l => l.translation).length}/${v.lines.length}`);
     if (r.capped) return { ...run, error: 'spend cap reached' };
   }
@@ -205,6 +208,29 @@ async function runDeepL(spec: RungSpec, feed: Feed, videos: Video[], ctx: RunCon
   const key = ctx.env.DEEPL_API_KEY ?? '';
   if (!key && !ctx.dry) return { ...run, complete: true, error: 'DEEPL_API_KEY not set', unavailable: [{ lang: '*', reason: 'no DeepL key' }] };
   const engine = new DeepLEngine({ apiKey: key });
+  // At most 2 requests in flight (the product's fast lane allows 4): all of a video's lines at once draw 429s.
+  let inFlight = 0;
+  const waiters: (() => void)[] = [];
+  const limited = async <T>(fn: () => Promise<T>): Promise<T> => {
+    while (inFlight >= 2) await new Promise<void>(r => waiters.push(r));
+    inFlight++;
+    try {
+      return await fn();
+    } finally {
+      inFlight--;
+      waiters.shift()?.();
+    }
+  };
+  const withBackoff = async (fn: () => Promise<string>): Promise<string> => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await fn();
+      } catch (e) {
+        if ((e as { status?: number }).status !== 429 || attempt >= 5) throw e;
+        await new Promise(r => setTimeout(r, 1000 * 2 ** attempt));
+      }
+    }
+  };
   for (const v of videos) {
     // No batching: timing only matters for the context each line gets, so no need to wait.
     const r = await replay(v, feed, Infinity, ctx.ledger, async p => {
@@ -212,9 +238,10 @@ async function runDeepL(spec: RungSpec, feed: Feed, videos: Video[], ctx: RunCon
       run.deeplChars += text.length;
       ctx.ledger.add(`${run.rung}:${run.feed}`, deeplUsd(text.length));
       if (ctx.dry) return `EN ${text}`;
-      return (await engine.translateOne(text, v.lang, 'en', { previousLines: p.previous, nextLines: p.next })).text;
+      return limited(() => withBackoff(async () => (await engine.translateOne(text, v.lang, 'en', { previousLines: p.previous, nextLines: p.next })).text));
     });
     run.lines.push(...r.lines);
+    run.errors = (run.errors ?? 0) + r.errors;
     console.log(`  ${v.id} ${v.part} (${v.lang}): ${r.lines.filter(l => l.translation).length}/${v.lines.length}`);
     if (r.capped) return { ...run, error: 'spend cap reached' };
   }
@@ -238,7 +265,7 @@ async function main() {
     for (const feed of feeds) {
       for (const spec of rungs) {
         const target = path.join(TIERS_DIR, dry ? 'dry' : '', feed, runFileName(spec.id));
-        if (!args.includes('--force') && !only.length && fs.existsSync(target) && JSON.parse(fs.readFileSync(target, 'utf8')).complete) {
+        if (!args.includes('--force') && !only.length && fs.existsSync(target) && isDone(JSON.parse(fs.readFileSync(target, 'utf8')))) {
           console.log(`${spec.id} [${feed}]: already complete (use --force to redo)`);
           continue;
         }

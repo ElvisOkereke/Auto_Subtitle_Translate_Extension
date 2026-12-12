@@ -1,4 +1,4 @@
-import { RUNGS, feedPlan, runFileName } from '../tiers/rungs';
+import { RUNGS, feedPlan, isDone, runFileName } from '../tiers/rungs';
 import type { Video } from '../tiers/workload';
 
 const video = (starts: number[]): Video => ({
@@ -31,6 +31,13 @@ test('every spec rung id exists once', () => {
   expect(RUNGS.map(r => r.id).sort()).toEqual(
     ['builtin', 'builtin+gloss/haiku', 'builtin+gloss/opus', 'deepl-ctx', 'haiku', 'haiku+opus-topic', 'haiku→opus-fix', 'nano/haiku', 'nano/opus', 'opus', 'opus-compact', 'sonnet', 'sonnet+opus-topic'].sort()
   );
+});
+
+test('a run is done only if complete and no request threw', () => {
+  const base = { rung: 'x', feed: 'readahead' as const, started: '', finished: '', lines: [], usage: [], deeplChars: 0, unavailable: [] };
+  expect(isDone({ ...base, complete: true })).toBe(true);
+  expect(isDone({ ...base, complete: true, errors: 3 })).toBe(false);
+  expect(isDone({ ...base, complete: false })).toBe(false);
 });
 
 test('run file names are filesystem-safe', () => {
