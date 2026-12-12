@@ -9,11 +9,15 @@
 // ANTHROPIC_BASE_URL set: it is then sent to the gateway as a Bearer token), DEEPL_API_KEY.
 // Optional: MAIL_FROM (default: Resend's test sender, which only delivers to
 // the Resend account's own address).
+// --gmail <address> with GMAIL_APP_PASS in .env: sign-in codes are sent from that
+// Gmail account over SMTP (free, no domain; spaces in the app password are fine).
+// The login is checked before anything is stored.
 // --domain sslip reserves the VM's static IP (the same one gce.sh uses) and uses
 // <ip>.sslip.io; or pass a real domain.
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
+import nodemailer from 'nodemailer';
 import Stripe from 'stripe';
 
 const arg = (name: string, fallback?: string) => {
@@ -27,7 +31,7 @@ function readEnv(file = '.env'): Record<string, string> {
     const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(line);
     if (m) out[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
   }
-  return { ...out, ...Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(STRIPE_SECRET_KEY|RESEND_API_KEY|ANTHROPIC_SERVICE_KEY|ANTHROPIC_BASE_URL|DEEPL_API_KEY|MAIL_FROM)$/.test(k)) as [string, string][]) };
+  return { ...out, ...Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(STRIPE_SECRET_KEY|RESEND_API_KEY|ANTHROPIC_SERVICE_KEY|ANTHROPIC_BASE_URL|DEEPL_API_KEY|MAIL_FROM|GMAIL_APP_PASS)$/.test(k)) as [string, string][]) };
 }
 
 const isWindows = process.platform === 'win32';
@@ -54,7 +58,17 @@ const anthropicBaseUrl = (directAnthropic ? env.ANTHROPIC_BASE_URL || 'https://a
 if (!/^https:\/\//.test(anthropicBaseUrl)) throw new Error('A gateway key (not sk-ant-...) needs ANTHROPIC_BASE_URL (https://...).');
 if (!/^sk_(test|live)_/.test(env.STRIPE_SECRET_KEY)) throw new Error('STRIPE_SECRET_KEY must be a Stripe secret key (sk_test_... or sk_live_...).');
 
+const gmail = arg('gmail');
+const gmailPass = (env.GMAIL_APP_PASS ?? '').replace(/\s+/g, ''); // Google shows app passwords in groups of four
+if (gmail && !/^[^@\s]+@[^@\s]+$/.test(gmail)) throw new Error('--gmail needs an email address');
+if (gmail && gmailPass.length !== 16) throw new Error('--gmail needs GMAIL_APP_PASS in .env (the 16-letter app password; save the file).');
+const smtpUrl = gmail ? `smtps://${encodeURIComponent(gmail)}:${encodeURIComponent(gmailPass)}@smtp.gmail.com:465` : '';
+
 async function main() {
+  if (smtpUrl) {
+    await nodemailer.createTransport(smtpUrl).verify(); // signs in, sends nothing
+    console.log(`Gmail SMTP login OK for ${gmail}`);
+  }
   console.log(`Project ${project}, region ${region}; Claude via ${anthropicBaseUrl} (${directAnthropic ? 'API key' : 'gateway, Bearer token'})`);
   must(['services', 'enable', 'compute.googleapis.com', 'secretmanager.googleapis.com', `--project=${project}`]);
 
@@ -151,7 +165,8 @@ async function main() {
   put('ast-stripe-price-premium', premium.id);
   put('ast-stripe-portal', portal.id);
   put('ast-resend-key', env.RESEND_API_KEY);
-  put('ast-mail-from', env.MAIL_FROM || 'Translucent <onboarding@resend.dev>');
+  put('ast-mail-from', smtpUrl ? `Translucent <${gmail}>` : env.MAIL_FROM || 'Translucent <onboarding@resend.dev>');
+  if (smtpUrl) put('ast-smtp-url', smtpUrl);
   if (!existing('ast-admin-token')) put('ast-admin-token', randomBytes(32).toString('hex'));
   console.log('Secrets written to Secret Manager (values not shown).');
   console.log(`Next: PROJECT=${project} ZONE=${region}-a DOMAIN=${arg('domain') === 'sslip' ? 'sslip' : domain} MACHINE_TYPE=e2-micro DISK_TYPE=pd-standard server/deploy/gce.sh`);

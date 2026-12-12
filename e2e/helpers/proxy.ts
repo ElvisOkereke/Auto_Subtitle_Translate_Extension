@@ -68,6 +68,8 @@ export async function startLocalProxy(fixtureServerUrl: string): Promise<LocalPr
     },
     close: () =>
       new Promise<void>(resolve => {
+        // The browser can keep a connection alive past the test: close it, or close() waits for it.
+        (server as { closeAllConnections?: () => void }).closeAllConnections?.();
         server.close(() => {
           repo.close();
           fs.rmSync(dir, { recursive: true, force: true });

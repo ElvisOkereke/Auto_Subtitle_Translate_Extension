@@ -15,7 +15,7 @@ export interface ServerConfig {
     /** Customer Portal configuration made by server/deploy/setup.ts (unset = the account's default). */
     portalConfiguration?: string;
   };
-  mail: { resendApiKey?: string; from: string };
+  mail: { smtpUrl?: string; resendApiKey?: string; from: string };
   /** Dev/test: keep sent emails in memory (GET /dev/outbox) instead of sending them. */
   devOutbox: boolean;
   /** Folder with the built website (scripts/build-web.mjs), served at /. Unset = API only. */
@@ -48,7 +48,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): ServerConfig {
       prices: { standard: env.STRIPE_PRICE_STANDARD ?? '', premium: env.STRIPE_PRICE_PREMIUM ?? '' },
       portalConfiguration: env.STRIPE_PORTAL_CONFIGURATION || undefined,
     },
-    mail: { resendApiKey: env.RESEND_API_KEY || undefined, from: env.MAIL_FROM ?? 'Translucent <login@example.com>' },
+    mail: { smtpUrl: env.SMTP_URL || undefined, resendApiKey: env.RESEND_API_KEY || undefined, from: env.MAIL_FROM ?? 'Translucent <login@example.com>' },
     devOutbox: env.DEV_OUTBOX === '1',
     trustProxyHops: proxyHops(env.TRUST_PROXY_HOPS),
     siteDir: env.SITE_DIR || undefined,

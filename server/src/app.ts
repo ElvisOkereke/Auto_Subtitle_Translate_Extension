@@ -5,7 +5,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { Auth, AuthEnv, clientIp, validEmail } from './auth';
 import type { ServerConfig } from './config';
 import type { Account, Repo } from './db';
-import { Mailer, OutboxMailer, ResendMailer } from './mailer';
+import { Mailer, OutboxMailer, mailerFor } from './mailer';
 import { BUDGET_WARN_SHARE, PLANS, isActive, isPaidPlan, hoursFor } from './plans';
 import { mountTranslate } from './translate';
 import { StripeLike, mountBilling } from './billing';
@@ -54,15 +54,10 @@ export function accountStatus(repo: Repo, account: Account, now: number) {
   };
 }
 
-function defaultMailer(config: ServerConfig): Mailer {
-  if (config.devOutbox || !config.mail.resendApiKey) return new OutboxMailer();
-  return new ResendMailer(config.mail.resendApiKey, config.mail.from);
-}
-
 export function createApp(deps: AppDeps): Hono<AuthEnv> {
   const { config, repo } = deps;
   const clock = deps.clock ?? Date.now;
-  const mailer = deps.mailer ?? defaultMailer(config);
+  const mailer = deps.mailer ?? mailerFor(config);
   const auth = new Auth(repo, mailer, clock);
   const requireAccount = auth.requireAccount();
   const app = new Hono<AuthEnv>();

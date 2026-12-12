@@ -1,5 +1,8 @@
-// Login-code email: Resend's HTTP API in production, an in-memory outbox in
+// Login-code email: SMTP (e.g. Gmail with an app password: free, no domain
+// needed) or Resend's HTTP API in production, an in-memory outbox in
 // development and tests (DEV_OUTBOX=1).
+import nodemailer from 'nodemailer';
+import type { ServerConfig } from './config';
 
 export interface Mailer {
   send(to: string, subject: string, text: string): Promise<void>;
@@ -29,4 +32,30 @@ export class ResendMailer implements Mailer {
     });
     if (!res.ok) throw new Error(`Email send failed (${res.status})`);
   }
+}
+
+/** The part of a nodemailer transport the mailer uses (tests pass a fake). */
+export interface SmtpTransport {
+  sendMail(message: { from: string; to: string; subject: string; text: string }): Promise<unknown>;
+}
+
+export class SmtpMailer implements Mailer {
+  private readonly transport: SmtpTransport;
+
+  /** url: smtps://user:password@host:465 (user and password URL-encoded). */
+  constructor(url: string, private readonly from: string, transport?: SmtpTransport) {
+    this.transport = transport ?? nodemailer.createTransport(url);
+  }
+
+  async send(to: string, subject: string, text: string): Promise<void> {
+    await this.transport.sendMail({ from: this.from, to, subject, text });
+  }
+}
+
+/** The mailer the configuration asks for: dev outbox, else SMTP, else Resend, else the outbox. */
+export function mailerFor(config: ServerConfig): Mailer {
+  if (config.devOutbox) return new OutboxMailer();
+  if (config.mail.smtpUrl) return new SmtpMailer(config.mail.smtpUrl, config.mail.from);
+  if (config.mail.resendApiKey) return new ResendMailer(config.mail.resendApiKey, config.mail.from);
+  return new OutboxMailer();
 }

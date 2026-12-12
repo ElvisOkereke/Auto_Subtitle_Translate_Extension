@@ -40,6 +40,8 @@ umask 077
   echo "STRIPE_PORTAL_CONFIGURATION=$(secret ast-stripe-portal)"
   echo "RESEND_API_KEY=$(secret ast-resend-key)"
   echo "MAIL_FROM=$(secret ast-mail-from)"
+  # Optional: sign-in email over SMTP (e.g. Gmail); without it, Resend.
+  if SMTP_URL=$(secret ast-smtp-url 2>/dev/null); then echo "SMTP_URL=$SMTP_URL"; fi
   echo "ADMIN_TOKEN=$(secret ast-admin-token)"
 } > /etc/ast-proxy/env
 
