@@ -70,7 +70,7 @@ async function main() {
   const seed = Number(arg('seed', '1'));
   const out = arg('out', 'main');
   const dry = args.includes('--dry');
-  const ctx = makeContext(dry, 1);
+  const ctx = makeContext(dry, 1, 'judge');
   const dir = path.join(TIERS_DIR, dry ? 'dry' : '', feed);
   const file = path.join(dir, `judge-${out}.json`);
   const runs = loadRuns(dir);
@@ -111,7 +111,7 @@ async function main() {
     const mine = todo.filter(it => lineInfo.get(it.key)!.video.videoId === vid);
     for (let i = 0; i < mine.length; i += BATCH) batches.push(mine.slice(i, i + BATCH));
   }
-  console.log(`${feed}: ${items.length} lines to grade (${verdicts.size} kept), ${batches.length} requests, judge ${model}; spent so far $${ctx.ledger.total.toFixed(2)}`);
+  console.log(`${feed}: ${items.length} lines to grade (${verdicts.size} kept), ${batches.length} requests, judge ${model}; spent so far $${ctx.ledger.grandTotal.toFixed(2)}`);
 
   const raw = dry
     ? {
@@ -164,7 +164,7 @@ async function main() {
       done++;
       if (done % 5 === 0 || done === batches.length) {
         save();
-        console.log(`  ${done}/${batches.length} requests; spent $${ctx.ledger.total.toFixed(2)}`);
+        console.log(`  ${done}/${batches.length} requests; spent $${ctx.ledger.grandTotal.toFixed(2)}`);
       }
     }
   };

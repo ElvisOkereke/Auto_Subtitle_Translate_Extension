@@ -65,7 +65,10 @@ function dryRaw(model: ClaudeModel): RawLike {
   };
 }
 
-export function makeContext(dry: boolean, speed: number): RunContext {
+const ledgerFile = (dry: boolean, who: 'runner' | 'judge') => path.join(TIERS_DIR, `${who === 'runner' ? 'ledger' : 'ledger-judge'}${dry ? '-dry' : ''}.json`);
+
+/** `who`: which spend file this process writes; the runner's and judge's files count against one cap. */
+export function makeContext(dry: boolean, speed: number, who: 'runner' | 'judge' = 'runner'): RunContext {
   const env = readEnv();
   const { baseURL, auth } = claudeAuth(env, dry);
   const cfg = (model: ClaudeModel): ClaudeConfig => ({ model, baseURL, auth, timeoutMs: 60_000 });
@@ -73,7 +76,7 @@ export function makeContext(dry: boolean, speed: number): RunContext {
     dry,
     speed,
     env,
-    ledger: new Ledger(path.join(TIERS_DIR, dry ? 'ledger-dry.json' : 'ledger.json')),
+    ledger: new Ledger(ledgerFile(dry, who), 60, [ledgerFile(dry, who === 'runner' ? 'judge' : 'runner')]),
     claude: model => (dry ? dryClaude(model) : new ClaudeEngine(cfg(model))),
     raw: (model, effort = 'low') => (dry ? dryRaw(model) : new RawClaude(cfg(model), effort)),
   };

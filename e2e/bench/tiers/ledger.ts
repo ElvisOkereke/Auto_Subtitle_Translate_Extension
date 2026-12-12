@@ -21,13 +21,21 @@ export class Ledger {
 
   constructor(
     private readonly file: string,
-    private readonly capUsd = 60
+    private readonly capUsd = 60,
+    /** Other ledgers (e.g. the judge's next to the runner's) counted against the same cap. */
+    private readonly siblings: string[] = []
   ) {
-    if (fs.existsSync(file)) this.entries = JSON.parse(fs.readFileSync(file, 'utf8')).entries ?? [];
+    this.reload();
+  }
+
+  /** The runner and the judge may run at once: always start from what's on disk. */
+  private reload(): void {
+    if (fs.existsSync(this.file)) this.entries = JSON.parse(fs.readFileSync(this.file, 'utf8')).entries ?? [];
   }
 
   add(label: string, usd: number): void {
     if (!usd) return;
+    this.reload();
     this.entries.push({ at: new Date().toISOString(), label, usd });
     fs.mkdirSync(path.dirname(this.file), { recursive: true });
     fs.writeFileSync(this.file, JSON.stringify({ total: this.total, entries: this.entries }, null, 1));
@@ -47,7 +55,17 @@ export class Ledger {
     return out;
   }
 
+  /** This ledger plus its siblings, as on disk now. */
+  get grandTotal(): number {
+    this.reload();
+    const others = this.siblings
+      .filter(f => fs.existsSync(f))
+      .reduce((a, f) => a + ((JSON.parse(fs.readFileSync(f, 'utf8')).entries ?? []) as Entry[]).reduce((b, e) => b + e.usd, 0), 0);
+    return this.total + others;
+  }
+
   assertRoom(): void {
-    if (this.total >= this.capUsd) throw new SpendCapError(this.total, this.capUsd);
+    const total = this.grandTotal;
+    if (total >= this.capUsd) throw new SpendCapError(total, this.capUsd);
   }
 }

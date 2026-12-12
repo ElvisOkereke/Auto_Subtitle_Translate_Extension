@@ -20,6 +20,29 @@ test('opusListStyleUsd uses the plans.ts basis', () => {
 
 test('deeplUsd is $25 per million characters', () => expect(deeplUsd(40_000)).toBeCloseTo(1));
 
+test('two processes adding to one ledger file lose nothing', () => {
+  const f = tmpFile();
+  const a = new Ledger(f, 10);
+  const b = new Ledger(f, 10);
+  a.add('runner', 1);
+  b.add('judge', 2);
+  a.add('runner', 3);
+  expect(new Ledger(f, 10).total).toBeCloseTo(6);
+  expect(a.total).toBeCloseTo(6);
+});
+
+test('the cap counts sibling ledgers (runner and judge files)', () => {
+  const runner = tmpFile();
+  const judge = tmpFile();
+  new Ledger(runner, 1).add('runner', 0.7);
+  const j = new Ledger(judge, 1, [runner]);
+  j.add('judge', 0.2);
+  expect(() => j.assertRoom()).not.toThrow();
+  new Ledger(runner, 1).add('runner', 0.2);
+  expect(() => j.assertRoom()).toThrow(SpendCapError);
+  expect(j.grandTotal).toBeCloseTo(1.1);
+});
+
 test('ledger refuses at the cap and persists', () => {
   const f = tmpFile();
   const l = new Ledger(f, 1);
