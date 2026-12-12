@@ -194,3 +194,9 @@ npm run verify           # types + lint + unit + browser tests + live DeepL
 Test pages, audio and frame-labelled subtitle timelines are in
 `e2e/fixtures/`; reports land in `e2e/.perf/`. Harness details and gotchas:
 `CLAUDE.md`.
+
+## License
+
+Source-available, all rights reserved: you can read the code and install the
+published extension for personal use; anything else needs permission. See
+[LICENSE](LICENSE). Contact: lvbtunes@gmail.com.

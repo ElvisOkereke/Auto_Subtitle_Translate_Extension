@@ -51,6 +51,7 @@ Translucent: Translate Audio & Subtitles on Any Video
 
 **Official URL / Homepage:** https://35-223-1-63.sslip.io (the website; swap for the real domain later)
 **Support URL:** https://github.com/ElvisOkereke/Auto_Subtitle_Translate_Extension/issues
+**Developer contact email** (account settings, shown on the listing): lvbtunes@gmail.com
 
 ## Privacy practices tab
 
