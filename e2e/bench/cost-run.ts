@@ -10,14 +10,13 @@
 // Output: e2e/.perf/cost/<variant>-<time>.json and a summary on stdout.
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { TranslationService, type TranslationServiceDeps } from '../../src/translation/translationService';
 import { GlossaryStore } from '../../src/translation/glossary';
 import { ClaudeEngine, type ClaudeConfig } from '../../src/translation/engines/claude';
 import { DEFAULT_SETTINGS } from '../../src/settings';
-import type { Usage, VideoContext } from '../../src/translation/types';
+import type { Usage } from '../../src/translation/types';
+import { ROOT, claudeAuth, readEnv, workload as sharedWorkload, type Video } from './tiers/workload';
 
-const ROOT = path.resolve(__dirname, '../..');
 const args = process.argv.slice(2);
 const arg = (name: string, fallback: string) => {
   const i = args.indexOf(`--${name}`);
@@ -40,66 +39,10 @@ const VARIANTS: Record<string, { batch: { maxLines: number; windowMs: number }; 
 const variant = VARIANTS[VARIANT];
 if (!variant) throw new Error(`unknown variant ${VARIANT}`);
 
-const env = Object.fromEntries(
-  fs
-    .readFileSync(path.join(ROOT, '.env'), 'utf8')
-    .split(/\r?\n/)
-    .map(l => l.match(/^\s*(\w+)\s*=\s*(.*?)\s*$/))
-    .filter((m): m is RegExpMatchArray => !!m)
-    .map(m => [m[1], m[2].replace(/^["']|["']$/g, '')])
-);
-// The key in .env wins over the shell's (Claude Code's own gateway credentials may be in the environment).
-const apiKey = env.ANTHROPIC_API_KEY ?? process.env.ANTHROPIC_API_KEY;
-const authToken = env.ANTHROPIC_AUTH_TOKEN ?? (apiKey ? undefined : process.env.ANTHROPIC_AUTH_TOKEN);
-// Gateway keys (not sk-ant-…) go to the gateway's base URL as a Bearer token.
-const gatewayKey = !!apiKey && !apiKey.startsWith('sk-ant-');
-const baseURL = env.ANTHROPIC_BASE_URL ?? (gatewayKey || !apiKey ? process.env.ANTHROPIC_BASE_URL : undefined) ?? 'https://api.anthropic.com';
-if (!apiKey && !authToken && !DRY) throw new Error('Put ANTHROPIC_API_KEY in .env');
-const authStyle = arg('auth', gatewayKey ? 'bearer' : 'x-api-key');
-const token = apiKey ?? authToken ?? 'dry';
-const auth: ClaudeConfig['auth'] = authToken && !apiKey ? { kind: 'bearer', token } : { kind: authStyle === 'bearer' ? 'bearer' : 'x-api-key', token };
-
-// ---- workload ----------------------------------------------------------------
-interface Line { start: number; end: number; text: string }
-interface Video { id: string; part: string; mode: 'subtitles' | 'audio'; lang: string; lines: Line[]; context: VideoContext }
-
-function metadata(id: string): { title: string; channel: string; description: string } {
-  const file = path.join(ROOT, 'e2e/.cache/video-meta.json');
-  const cache: Record<string, { title: string; channel: string; description: string }> = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
-  if (!cache[id]) {
-    const ytdlp = path.join(ROOT, 'e2e/.cache/venv/Scripts/yt-dlp.exe');
-    const out = execFileSync(ytdlp, ['--skip-download', '--no-warnings', '-J', `https://www.youtube.com/watch?v=${id}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    const j = JSON.parse(out);
-    cache[id] = { title: j.title ?? '', channel: j.channel ?? j.uploader ?? '', description: j.description ?? '' };
-    fs.writeFileSync(file, JSON.stringify(cache, null, 1));
-  }
-  return cache[id];
-}
-
-function workload(): Video[] {
-  const bench = JSON.parse(fs.readFileSync(path.join(ROOT, 'e2e/bench/videos.json'), 'utf8')).videos as any[];
-  const videos: Video[] = [];
-  for (const v of bench) {
-    if (ONLY.length && !ONLY.includes(v.id)) continue;
-    const meta = DRY ? { title: v.notes ?? v.id, channel: '', description: '' } : metadata(v.id);
-    const context = { videoId: v.id, url: `https://www.youtube.com/watch?v=${v.id}`, ...meta };
-    const parts: { part: string; lines: Line[] }[] = [];
-    if (v.mode === 'audio') {
-      const all: Line[] = JSON.parse(fs.readFileSync(path.join(ROOT, 'e2e/fixtures/subtitles', v.reference), 'utf8')).lines.map((l: any) => ({ start: l.start, end: l.end, text: l.text }));
-      parts.push({ part: 'window', lines: all.filter(l => l.start >= v.start && l.start < v.start + v.duration) });
-    } else {
-      // Every labelled stretch of the video: each one a viewing session of the same video.
-      const ref = JSON.parse(fs.readFileSync(path.join(ROOT, 'e2e/fixtures/subtitles', v.reference), 'utf8'));
-      for (const st of ref.stretches) parts.push({ part: st.id, lines: ref.lines.filter((l: any) => l.stretch === st.id).map((l: any) => ({ start: l.start, end: l.end, text: l.ko })) });
-    }
-    for (const p of parts) {
-      if (!p.lines.length) continue;
-      p.lines.sort((a, b) => a.start - b.start);
-      videos.push({ id: v.id, part: p.part, mode: v.mode, lang: v.lang, lines: p.lines, context });
-    }
-  }
-  return videos;
-}
+const env = readEnv();
+const { baseURL, auth } = claudeAuth(env, DRY, args.includes('--auth') ? arg('auth', '') : undefined);
+const apiKey = auth.token;
+const workload = () => sharedWorkload({ only: ONLY, dry: DRY });
 
 // ---- measurement -------------------------------------------------------------
 interface Call { kind: 'batch' | 'topic'; video: string; at: string; lines: number; usage: Usage | null; ms: number }
@@ -140,7 +83,7 @@ const area = {
 const failures: string[] = [];
 const deps: TranslationServiceDeps = {
   settings: async () => ({ ...DEFAULT_SETTINGS, translationEngineMode: 'best', claudeModel: 'claude-opus-5-5', claudeAccess: 'key', targetLanguage: 'en' }),
-  secrets: async () => ({ deeplApiKey: '', googleTranslateApiKey: '', anthropicApiKey: apiKey ?? authToken!, claudeGatewayToken: '', accountToken: '' }),
+  secrets: async () => ({ deeplApiKey: '', googleTranslateApiKey: '', anthropicApiKey: apiKey, claudeGatewayToken: '', accountToken: '' }),
   overrides: async () => ({ anthropic: baseURL }),
   glossary: new GlossaryStore(area),
   usage: { record: async () => undefined, totals: async () => ({}) as any },
