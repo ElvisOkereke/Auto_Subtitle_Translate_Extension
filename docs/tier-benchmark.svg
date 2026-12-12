@@ -30,42 +30,42 @@
 <line class="g" x1="134" x2="134" y1="72" y2="424" stroke-dasharray="3 3"/>
 <text class="m" x="400" y="466" text-anchor="middle">$ per typical hour of video (400 lines, log scale)</text>
 <text class="m" transform="translate(16 248) rotate(-90)" text-anchor="middle">quality (judge, 0–1)</text>
-<g class="g0"><title>builtin (live): quality 0.49, 23.4 context errors/100, $0/typical h</title><circle class="ring" cx="99.0" cy="346.1" r="5"/></g>
-<g class="g0"><title>builtin+gloss/haiku (live): quality 0.49, 23.1 context errors/100, $0.0011/typical h</title><circle class="ring" cx="99.0" cy="349.4" r="5"/></g>
-<g class="g0"><title>builtin+gloss/opus (live): quality 0.48, 22.4 context errors/100, $0.05/typical h</title><circle class="ring" cx="267.3" cy="352.7" r="5"/></g>
-<g class="g1"><title>deepl-ctx (live): quality 0.71, 18.7 context errors/100, $0.23/typical h</title><circle class="ring" cx="405.5" cy="228.8" r="5"/></g>
-<g class="g1"><title>haiku (live): quality 0.70, 14.1 context errors/100, $0.06/typical h</title><circle class="ring" cx="284.7" cy="232.7" r="5"/></g>
-<g class="g1"><title>haiku+opus-topic (live): quality 0.73, 15.3 context errors/100, $0.10/typical h</title><circle class="ring" cx="332.0" cy="220.9" r="5"/></g>
-<g class="g1"><title>sonnet (live): quality 0.87, 10.5 context errors/100, $0.81/typical h</title><circle class="ring" cx="516.5" cy="143.8" r="5"/></g>
-<g class="g1"><title>sonnet+opus-topic (live): quality 0.86, 9.7 context errors/100, $0.89/typical h</title><circle class="ring" cx="525.6" cy="148.4" r="5"/></g>
+<g class="g0"><title>builtin (live): quality 0.49, 22.9 context errors/100, $0/typical h</title><circle class="ring" cx="99.0" cy="348.0" r="5"/></g>
+<g class="g0"><title>builtin+gloss/haiku (live): quality 0.49, 22.6 context errors/100, $0.0011/typical h</title><circle class="ring" cx="99.0" cy="350.0" r="5"/></g>
+<g class="g0"><title>builtin+gloss/opus (live): quality 0.49, 21.7 context errors/100, $0.05/typical h</title><circle class="ring" cx="268.3" cy="346.7" r="5"/></g>
+<g class="g1"><title>deepl-ctx (live): quality 0.71, 18.7 context errors/100, $0.23/typical h</title><circle class="ring" cx="405.5" cy="228.1" r="5"/></g>
+<g class="g1"><title>haiku (live): quality 0.71, 13.4 context errors/100, $0.06/typical h</title><circle class="ring" cx="284.7" cy="231.4" r="5"/></g>
+<g class="g1"><title>haiku+opus-topic (live): quality 0.73, 14.4 context errors/100, $0.10/typical h</title><circle class="ring" cx="332.0" cy="219.6" r="5"/></g>
+<g class="g1"><title>sonnet (live): quality 0.87, 10.7 context errors/100, $0.81/typical h</title><circle class="ring" cx="516.5" cy="144.5" r="5"/></g>
+<g class="g1"><title>sonnet+opus-topic (live): quality 0.86, 10.0 context errors/100, $0.89/typical h</title><circle class="ring" cx="525.6" cy="148.4" r="5"/></g>
 <g class="g1"><title>haiku→opus-fix (live): quality 0.93, 5.1 context errors/100, $2.17/typical h</title><circle class="ring" cx="602.7" cy="108.9" r="5"/></g>
-<g class="g2"><title>opus (live): quality 0.93, 5.6 context errors/100, $1.87/typical h</title><circle class="ring" cx="589.8" cy="108.9" r="5"/></g>
-<g class="g2"><title>opus-compact (live): quality 0.94, 3.4 context errors/100, $1.55/typical h</title><circle class="ring" cx="573.4" cy="106.3" r="5"/></g>
-<g class="g0"><title>builtin (readahead): quality 0.50, 24.1 context errors/100, $0/typical h</title><circle class="dot" cx="99.0" cy="345.4" r="6"/></g>
-<g class="g0"><title>builtin+gloss/haiku (readahead): quality 0.49, 23.8 context errors/100, $0.0012/typical h</title><circle class="dot" cx="99.0" cy="350.7" r="6"/></g>
-<g class="g0"><title>builtin+gloss/opus (readahead): quality 0.48, 23.4 context errors/100, $0.04/typical h</title><circle class="dot" cx="262.7" cy="352.7" r="6"/></g>
-<g class="g1"><title>deepl-ctx (readahead): quality 0.71, 19.0 context errors/100, $0.23/typical h</title><circle class="dot" cx="405.5" cy="226.8" r="6"/></g>
-<g class="g1"><title>haiku (readahead): quality 0.74, 11.9 context errors/100, $0.04/typical h</title><circle class="dot" cx="244.7" cy="212.3" r="6"/></g>
-<g class="g1"><title>haiku+opus-topic (readahead): quality 0.73, 12.2 context errors/100, $0.08/typical h</title><circle class="dot" cx="315.1" cy="217.6" r="6"/></g>
-<g class="g1"><title>sonnet (readahead): quality 0.90, 6.6 context errors/100, $0.54/typical h</title><circle class="dot" cx="481.6" cy="124.0" r="6"/></g>
-<g class="g1"><title>sonnet+opus-topic (readahead): quality 0.89, 8.3 context errors/100, $0.61/typical h</title><circle class="dot" cx="492.4" cy="129.3" r="6"/></g>
-<g class="g1"><title>haiku→opus-fix (readahead): quality 0.95, 2.7 context errors/100, $1.43/typical h</title><circle class="dot" cx="566.4" cy="97.0" r="6"/></g>
-<g class="g2"><title>opus (readahead): quality 0.95, 3.4 context errors/100, $1.26/typical h</title><circle class="dot" cx="555.5" cy="101.0" r="6"/></g>
-<g class="g2"><title>opus-compact (readahead): quality 0.95, 3.2 context errors/100, $1.05/typical h</title><circle class="dot" cx="539.5" cy="97.7" r="6"/></g>
-<text class="lbl" x="109.0" y="349.4" text-anchor="start">builtin</text>
+<g class="g2"><title>opus (live): quality 0.93, 5.6 context errors/100, $1.87/typical h</title><circle class="ring" cx="589.8" cy="108.2" r="5"/></g>
+<g class="g2"><title>opus-compact (live): quality 0.94, 3.4 context errors/100, $1.55/typical h</title><circle class="ring" cx="573.4" cy="105.6" r="5"/></g>
+<g class="g0"><title>builtin (readahead): quality 0.49, 23.4 context errors/100, $0/typical h</title><circle class="dot" cx="99.0" cy="348.0" r="6"/></g>
+<g class="g0"><title>builtin+gloss/haiku (readahead): quality 0.49, 23.1 context errors/100, $0.0011/typical h</title><circle class="dot" cx="99.0" cy="350.7" r="6"/></g>
+<g class="g0"><title>builtin+gloss/opus (readahead): quality 0.49, 21.9 context errors/100, $0.04/typical h</title><circle class="dot" cx="263.9" cy="348.0" r="6"/></g>
+<g class="g1"><title>deepl-ctx (readahead): quality 0.71, 19.0 context errors/100, $0.23/typical h</title><circle class="dot" cx="405.5" cy="227.5" r="6"/></g>
+<g class="g1"><title>haiku (readahead): quality 0.74, 11.4 context errors/100, $0.04/typical h</title><circle class="dot" cx="244.7" cy="213.0" r="6"/></g>
+<g class="g1"><title>haiku+opus-topic (readahead): quality 0.73, 12.4 context errors/100, $0.08/typical h</title><circle class="dot" cx="315.1" cy="219.6" r="6"/></g>
+<g class="g1"><title>sonnet (readahead): quality 0.90, 6.6 context errors/100, $0.54/typical h</title><circle class="dot" cx="481.6" cy="126.0" r="6"/></g>
+<g class="g1"><title>sonnet+opus-topic (readahead): quality 0.89, 8.3 context errors/100, $0.61/typical h</title><circle class="dot" cx="492.4" cy="130.0" r="6"/></g>
+<g class="g1"><title>haiku→opus-fix (readahead): quality 0.95, 2.7 context errors/100, $1.43/typical h</title><circle class="dot" cx="566.4" cy="97.7" r="6"/></g>
+<g class="g2"><title>opus (readahead): quality 0.95, 3.6 context errors/100, $1.26/typical h</title><circle class="dot" cx="555.5" cy="101.6" r="6"/></g>
+<g class="g2"><title>opus-compact (readahead): quality 0.95, 3.2 context errors/100, $1.05/typical h</title><circle class="dot" cx="539.5" cy="97.0" r="6"/></g>
+<text class="lbl" x="109.0" y="352.0" text-anchor="start">builtin</text>
 <line class="g" style="stroke:var(--muted)" x1="99.0" y1="350.7" x2="109.0" y2="363.7"/>
 <text class="lbl" x="109.0" y="370.7" text-anchor="start">builtin+gloss/haiku</text>
-<line class="g" style="stroke:var(--muted)" x1="262.7" y1="352.7" x2="272.7" y2="333.7"/>
-<text class="lbl" x="272.7" y="340.7" text-anchor="start">builtin+gloss/opus</text>
-<text class="lbl" x="415.5" y="230.8" text-anchor="start">deepl-ctx</text>
-<text class="lbl" x="254.7" y="216.3" text-anchor="start">haiku</text>
-<line class="g" style="stroke:var(--muted)" x1="315.1" y1="217.6" x2="325.1" y2="198.6"/>
-<text class="lbl" x="325.1" y="205.6" text-anchor="start">haiku+opus-topic</text>
-<text class="lbl" x="471.6" y="128.0" text-anchor="end">sonnet</text>
-<text class="lbl" x="502.4" y="133.3" text-anchor="start">sonnet+opus-topic</text>
-<line class="g" style="stroke:var(--muted)" x1="566.4" y1="97.0" x2="576.4" y2="78.0"/>
-<text class="lbl" x="576.4" y="85.0" text-anchor="start">haiku→opus-fix</text>
-<line class="g" style="stroke:var(--muted)" x1="555.5" y1="101.0" x2="545.5" y2="68.0"/>
-<text class="lbl" x="545.5" y="75.0" text-anchor="end">opus</text>
-<text class="lbl" x="529.5" y="101.7" text-anchor="end">opus-compact</text>
+<line class="g" style="stroke:var(--muted)" x1="263.9" y1="348.0" x2="273.9" y2="329.0"/>
+<text class="lbl" x="273.9" y="336.0" text-anchor="start">builtin+gloss/opus</text>
+<text class="lbl" x="415.5" y="231.5" text-anchor="start">deepl-ctx</text>
+<text class="lbl" x="254.7" y="217.0" text-anchor="start">haiku</text>
+<line class="g" style="stroke:var(--muted)" x1="315.1" y1="219.6" x2="325.1" y2="200.6"/>
+<text class="lbl" x="325.1" y="207.6" text-anchor="start">haiku+opus-topic</text>
+<text class="lbl" x="471.6" y="130.0" text-anchor="end">sonnet</text>
+<text class="lbl" x="502.4" y="134.0" text-anchor="start">sonnet+opus-topic</text>
+<line class="g" style="stroke:var(--muted)" x1="566.4" y1="97.7" x2="576.4" y2="78.7"/>
+<text class="lbl" x="576.4" y="85.7" text-anchor="start">haiku→opus-fix</text>
+<line class="g" style="stroke:var(--muted)" x1="555.5" y1="101.6" x2="545.5" y2="68.6"/>
+<text class="lbl" x="545.5" y="75.6" text-anchor="end">opus</text>
+<text class="lbl" x="529.5" y="101.0" text-anchor="end">opus-compact</text>
 </svg>
