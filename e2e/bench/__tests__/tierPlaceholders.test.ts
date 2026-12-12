@@ -25,6 +25,29 @@ test('a restored term never runs into the neighbouring word', () => {
   expect(protect('용', dragon).restore('(⟦0⟧), ok')).toBe('(dragon), ok');
 });
 
+test('a term never matches inside an unrelated word', () => {
+  const dragon = [{ source: '용', target: 'dragon' }];
+  expect(protect('용납하면 안 되는 조합', dragon).text).toBe('용납하면 안 되는 조합');
+  expect(protect('2용 먹었어', dragon).text).toBe('2⟦0⟧ 먹었어'); // "2 dragons": a number may come first
+  expect(protect('용 먹자', dragon).text).toBe('⟦0⟧ 먹자');
+  expect(protect('용을 먹자', dragon).text).toBe('⟦0⟧을 먹자'); // a particle may follow a Korean term
+  expect(protect('the flashy one', [{ source: 'flash', target: 'Flash' }]).text).toBe('the flashy one'); // Latin terms end at a word end
+});
+
+test('the longest term wins across the whole line, so a longer term is never split', () => {
+  const g2 = [
+    { source: 'top lane', target: 'x' },
+    { source: 'lane swap now', target: 'long' },
+  ];
+  expect(protect('top lane swap now', g2).text).toBe('top ⟦0⟧');
+});
+
+test('a half-mangled placeholder leaves no junk', () => {
+  const p = protect('뽀삐 패스', g);
+  expect(p.restore('In the 21st minute, 0⟧ passed')).toBe('In the 21st minute, passed');
+  expect(p.restore('⟦0 passed')).toBe('passed');
+});
+
 test('a lost or unknown placeholder leaves no junk', () => {
   expect(protect('뽀삐 탑', g).restore('⟦0⟧ goes ⟦7⟧')).toBe('Poppy goes');
 });
